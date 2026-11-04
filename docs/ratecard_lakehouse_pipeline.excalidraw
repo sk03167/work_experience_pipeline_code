@@ -1,0 +1,1848 @@
+﻿{
+    "type":  "excalidraw",
+    "version":  2,
+    "source":  "https://excalidraw.com",
+    "elements":  [
+                     {
+                         "id":  "banner_top",
+                         "type":  "rectangle",
+                         "x":  60,
+                         "y":  40,
+                         "width":  3460,
+                         "height":  110,
+                         "angle":  0,
+                         "strokeColor":  "#ffffff",
+                         "backgroundColor":  "#1971c2",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  3
+                                       },
+                         "seed":  78864,
+                         "version":  1,
+                         "versionNonce":  228738,
+                         "isDeleted":  false,
+                         "boundElements":  [
+                                               {
+                                                   "id":  "banner_top_txt",
+                                                   "type":  "text"
+                                               }
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false
+                     },
+                     {
+                         "id":  "banner_top_txt",
+                         "type":  "text",
+                         "x":  74,
+                         "y":  54,
+                         "width":  3432,
+                         "height":  82,
+                         "angle":  0,
+                         "strokeColor":  "#ffffff",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  1,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  null,
+                         "seed":  47945,
+                         "version":  1,
+                         "versionNonce":  458151,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "text":  "AZURE ENTERPRISE DATA FACTORY \u0026 DATABRICKS PRODUCTION LAKEHOUSE ARCHITECTURE\n\nEnd-to-End Orchestrated Pipeline | Dynamic ADLS Watermark | Composite Struct Ingestion | Bronze Parquet | Silver \u0026 Gold Delta | Unity Catalog \u0026 DW Sinks\nAuthor: Shivansh Kumar (Senior Data Engineer) | Stack: ADF v2, Azure Databricks (PySpark), ADLS Gen2, PostgreSQL, Unity Catalog",
+                         "fontSize":  16,
+                         "fontFamily":  3,
+                         "textAlign":  "left",
+                         "verticalAlign":  "top",
+                         "baseline":  14,
+                         "containerId":  "banner_top",
+                         "originalText":  "AZURE ENTERPRISE DATA FACTORY \u0026 DATABRICKS PRODUCTION LAKEHOUSE ARCHITECTURE\n\nEnd-to-End Orchestrated Pipeline | Dynamic ADLS Watermark | Composite Struct Ingestion | Bronze Parquet | Silver \u0026 Gold Delta | Unity Catalog \u0026 DW Sinks\nAuthor: Shivansh Kumar (Senior Data Engineer) | Stack: ADF v2, Azure Databricks (PySpark), ADLS Gen2, PostgreSQL, Unity Catalog",
+                         "lineHeight":  1.25
+                     },
+                     {
+                         "id":  "node_watermark_store",
+                         "type":  "rectangle",
+                         "x":  60,
+                         "y":  190,
+                         "width":  360,
+                         "height":  540,
+                         "angle":  0,
+                         "strokeColor":  "#1971c2",
+                         "backgroundColor":  "#e7f5ff",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  3
+                                       },
+                         "seed":  76414,
+                         "version":  1,
+                         "versionNonce":  276135,
+                         "isDeleted":  false,
+                         "boundElements":  [
+                                               {
+                                                   "id":  "node_watermark_store_txt",
+                                                   "type":  "text"
+                                               }
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false
+                     },
+                     {
+                         "id":  "node_watermark_store_txt",
+                         "type":  "text",
+                         "x":  74,
+                         "y":  204,
+                         "width":  332,
+                         "height":  512,
+                         "angle":  0,
+                         "strokeColor":  "#1971c2",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  1,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  null,
+                         "seed":  15976,
+                         "version":  1,
+                         "versionNonce":  884544,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "text":  "[STAGE 1: ADLS CHECKPOINT STORAGE]\nFile: ratecard_watermark.json\n\n[Q: Is it a different folder for each table?]\n* YES! Standard hierarchical layout isolates concurrency:\n  checkpoints/watermarks/{source_db}/{table_name}.json\n  Current: checkpoints/watermarks/ratecard_watermark.json\n  Allows independent concurrent pipelines \u0026 table backfills.\n\n[Q: What does the JSON look like?]\n{\n  \"last_watermark\": \"2026-10-28 14:00:00\",\n  \"pipeline_name\": \"pl_ratecard_master_orchestrator\",\n  \"updated_at\": \"2026-10-28 14:05:00\"\n}\n\n[Q: Exact ADLS Path URI]\n* abfss://checkpoints@stlakehousedevsk01.dfs.core.windows.net/\n  watermarks/ratecard_watermark.json\n\n[Key Benefit: Serverless Fast Read]\n* ADF reads file in ~0.5s via Serverless IR with  compute.\n* Eliminates 3-5 min Databricks cluster spin-up just for watermark!",
+                         "fontSize":  12,
+                         "fontFamily":  3,
+                         "textAlign":  "left",
+                         "verticalAlign":  "top",
+                         "baseline":  14,
+                         "containerId":  "node_watermark_store",
+                         "originalText":  "[STAGE 1: ADLS CHECKPOINT STORAGE]\nFile: ratecard_watermark.json\n\n[Q: Is it a different folder for each table?]\n* YES! Standard hierarchical layout isolates concurrency:\n  checkpoints/watermarks/{source_db}/{table_name}.json\n  Current: checkpoints/watermarks/ratecard_watermark.json\n  Allows independent concurrent pipelines \u0026 table backfills.\n\n[Q: What does the JSON look like?]\n{\n  \"last_watermark\": \"2026-10-28 14:00:00\",\n  \"pipeline_name\": \"pl_ratecard_master_orchestrator\",\n  \"updated_at\": \"2026-10-28 14:05:00\"\n}\n\n[Q: Exact ADLS Path URI]\n* abfss://checkpoints@stlakehousedevsk01.dfs.core.windows.net/\n  watermarks/ratecard_watermark.json\n\n[Key Benefit: Serverless Fast Read]\n* ADF reads file in ~0.5s via Serverless IR with  compute.\n* Eliminates 3-5 min Databricks cluster spin-up just for watermark!",
+                         "lineHeight":  1.25
+                     },
+                     {
+                         "id":  "node_adf_lookup",
+                         "type":  "rectangle",
+                         "x":  480,
+                         "y":  190,
+                         "width":  360,
+                         "height":  540,
+                         "angle":  0,
+                         "strokeColor":  "#d9480f",
+                         "backgroundColor":  "#fff3bf",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  3
+                                       },
+                         "seed":  77296,
+                         "version":  1,
+                         "versionNonce":  969948,
+                         "isDeleted":  false,
+                         "boundElements":  [
+                                               {
+                                                   "id":  "node_adf_lookup_txt",
+                                                   "type":  "text"
+                                               }
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false
+                     },
+                     {
+                         "id":  "node_adf_lookup_txt",
+                         "type":  "text",
+                         "x":  494,
+                         "y":  204,
+                         "width":  332,
+                         "height":  512,
+                         "angle":  0,
+                         "strokeColor":  "#d9480f",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  1,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  null,
+                         "seed":  15283,
+                         "version":  1,
+                         "versionNonce":  152797,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "text":  "[STAGE 2: ADF LOOKUP ACTIVITY]\nActivity: act_get_watermark\n\n[Type \u0026 Dataset]\n* Type: Microsoft.DataFactory/Lookup\n* Dataset: ds_adls_checkpoint_watermark (JsonSource)\n* Settings: firstRowOnly = true (reads top JSON object)\n\n[Runtime Performance]\n* Executes on Serverless Azure Integration Runtime (~500ms).\n* Zero cluster startup latency.\n\n[Output Parameter Passed Downstream]\n* Captured Expression:\n  @activity(\u0027act_get_watermark\u0027).output.firstRow.last_watermark\n\n[Pipeline Dependency Condition]\n* Succeeded -\u003e Unlocks act_copy_oltp_ratecard_to_bronze.",
+                         "fontSize":  12,
+                         "fontFamily":  3,
+                         "textAlign":  "left",
+                         "verticalAlign":  "top",
+                         "baseline":  14,
+                         "containerId":  "node_adf_lookup",
+                         "originalText":  "[STAGE 2: ADF LOOKUP ACTIVITY]\nActivity: act_get_watermark\n\n[Type \u0026 Dataset]\n* Type: Microsoft.DataFactory/Lookup\n* Dataset: ds_adls_checkpoint_watermark (JsonSource)\n* Settings: firstRowOnly = true (reads top JSON object)\n\n[Runtime Performance]\n* Executes on Serverless Azure Integration Runtime (~500ms).\n* Zero cluster startup latency.\n\n[Output Parameter Passed Downstream]\n* Captured Expression:\n  @activity(\u0027act_get_watermark\u0027).output.firstRow.last_watermark\n\n[Pipeline Dependency Condition]\n* Succeeded -\u003e Unlocks act_copy_oltp_ratecard_to_bronze.",
+                         "lineHeight":  1.25
+                     },
+                     {
+                         "id":  "arr_store_to_lookup",
+                         "type":  "arrow",
+                         "x":  420,
+                         "y":  440,
+                         "width":  60,
+                         "height":  0,
+                         "angle":  0,
+                         "strokeColor":  "#1971c2",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  2
+                                       },
+                         "seed":  39179,
+                         "version":  1,
+                         "versionNonce":  289067,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "points":  [
+                                        [
+                                            0,
+                                            0
+                                        ],
+                                        [
+                                            60,
+                                            0
+                                        ]
+                                    ],
+                         "lastCommittedPoint":  null,
+                         "startBinding":  {
+                                              "gap":  1,
+                                              "focus":  0,
+                                              "elementId":  "node_watermark_store"
+                                          },
+                         "endBinding":  {
+                                            "gap":  1,
+                                            "focus":  0,
+                                            "elementId":  "node_adf_lookup"
+                                        },
+                         "startArrowhead":  null,
+                         "endArrowhead":  "arrow"
+                     },
+                     {
+                         "id":  "node_adf_copy",
+                         "type":  "rectangle",
+                         "x":  900,
+                         "y":  170,
+                         "width":  440,
+                         "height":  580,
+                         "angle":  0,
+                         "strokeColor":  "#e67700",
+                         "backgroundColor":  "#fff9db",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  3
+                                       },
+                         "seed":  54620,
+                         "version":  1,
+                         "versionNonce":  743372,
+                         "isDeleted":  false,
+                         "boundElements":  [
+                                               {
+                                                   "id":  "node_adf_copy_txt",
+                                                   "type":  "text"
+                                               }
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false
+                     },
+                     {
+                         "id":  "node_adf_copy_txt",
+                         "type":  "text",
+                         "x":  914,
+                         "y":  184,
+                         "width":  412,
+                         "height":  552,
+                         "angle":  0,
+                         "strokeColor":  "#e67700",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  1,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  null,
+                         "seed":  13569,
+                         "version":  1,
+                         "versionNonce":  891288,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "text":  "[STAGE 3: ADF COPY ACTIVITY]\nActivity: act_copy_oltp_ratecard_to_bronze\n\n[Source]: PostgreSQL OLTP (billing_oltp.subscription_ratecard_rules)\n[Sink]:   ADLS Gen2 Bronze Staging (ParquetSink)\n\n[Q: How did we pass the watermark to this?]\n* Dynamic SQL Expression in Copy Source Query:\n  WHERE updated_at \u003e \u0027@{coalesce(\n    activity(\u0027act_get_watermark\u0027).output.firstRow.last_watermark,\n    pipeline().parameters.p_watermark_timestamp)}\u0027\n  -\u003e Uses @coalesce() fallback to p_watermark_timestamp (1970-01-01) for initial load.\n\n[Q: Parquet vs Delta in Bronze Copy?]\n* WRITES NORMAL PARQUET (Append Mode).\n* Native ADF Copy Activity writes immutable Parquet files directly.\n* Writing Delta directly requires Mapping Data Flows (Spark spin-up overhead).\n* Best practice: Fast lightweight Parquet landing; Delta curation in Databricks Silver.\n\n[Q: What else do we parameterize?]\n1. Struct serialization: to_json(tier_pricing_rules) AS tier_pricing_rules\n   (Crucial: prevents .NET \u0027HybridDeliveryException: System.Array not supported\u0027)\n2. Sink partition: subscription_ratecard_rules/year=@{formatDateTime(utcnow(),\u0027yyyy\u0027)}/\n3. Connection credentials: Key Vault secret @linkedService().secretName\n4. Environment \u0026 Catalog: p_environment, p_catalog_name",
+                         "fontSize":  11,
+                         "fontFamily":  3,
+                         "textAlign":  "left",
+                         "verticalAlign":  "top",
+                         "baseline":  14,
+                         "containerId":  "node_adf_copy",
+                         "originalText":  "[STAGE 3: ADF COPY ACTIVITY]\nActivity: act_copy_oltp_ratecard_to_bronze\n\n[Source]: PostgreSQL OLTP (billing_oltp.subscription_ratecard_rules)\n[Sink]:   ADLS Gen2 Bronze Staging (ParquetSink)\n\n[Q: How did we pass the watermark to this?]\n* Dynamic SQL Expression in Copy Source Query:\n  WHERE updated_at \u003e \u0027@{coalesce(\n    activity(\u0027act_get_watermark\u0027).output.firstRow.last_watermark,\n    pipeline().parameters.p_watermark_timestamp)}\u0027\n  -\u003e Uses @coalesce() fallback to p_watermark_timestamp (1970-01-01) for initial load.\n\n[Q: Parquet vs Delta in Bronze Copy?]\n* WRITES NORMAL PARQUET (Append Mode).\n* Native ADF Copy Activity writes immutable Parquet files directly.\n* Writing Delta directly requires Mapping Data Flows (Spark spin-up overhead).\n* Best practice: Fast lightweight Parquet landing; Delta curation in Databricks Silver.\n\n[Q: What else do we parameterize?]\n1. Struct serialization: to_json(tier_pricing_rules) AS tier_pricing_rules\n   (Crucial: prevents .NET \u0027HybridDeliveryException: System.Array not supported\u0027)\n2. Sink partition: subscription_ratecard_rules/year=@{formatDateTime(utcnow(),\u0027yyyy\u0027)}/\n3. Connection credentials: Key Vault secret @linkedService().secretName\n4. Environment \u0026 Catalog: p_environment, p_catalog_name",
+                         "lineHeight":  1.25
+                     },
+                     {
+                         "id":  "arr_lookup_to_copy",
+                         "type":  "arrow",
+                         "x":  840,
+                         "y":  440,
+                         "width":  60,
+                         "height":  0,
+                         "angle":  0,
+                         "strokeColor":  "#d9480f",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  2
+                                       },
+                         "seed":  85104,
+                         "version":  1,
+                         "versionNonce":  542765,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "points":  [
+                                        [
+                                            0,
+                                            0
+                                        ],
+                                        [
+                                            60,
+                                            0
+                                        ]
+                                    ],
+                         "lastCommittedPoint":  null,
+                         "startBinding":  {
+                                              "gap":  1,
+                                              "focus":  0,
+                                              "elementId":  "node_adf_lookup"
+                                          },
+                         "endBinding":  {
+                                            "gap":  1,
+                                            "focus":  0,
+                                            "elementId":  "node_adf_copy"
+                                        },
+                         "startArrowhead":  null,
+                         "endArrowhead":  "arrow"
+                     },
+                     {
+                         "id":  "node_bronze_storage",
+                         "type":  "rectangle",
+                         "x":  1400,
+                         "y":  190,
+                         "width":  360,
+                         "height":  540,
+                         "angle":  0,
+                         "strokeColor":  "#0c8599",
+                         "backgroundColor":  "#e3fafc",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  3
+                                       },
+                         "seed":  16908,
+                         "version":  1,
+                         "versionNonce":  837138,
+                         "isDeleted":  false,
+                         "boundElements":  [
+                                               {
+                                                   "id":  "node_bronze_storage_txt",
+                                                   "type":  "text"
+                                               }
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false
+                     },
+                     {
+                         "id":  "node_bronze_storage_txt",
+                         "type":  "text",
+                         "x":  1414,
+                         "y":  204,
+                         "width":  332,
+                         "height":  512,
+                         "angle":  0,
+                         "strokeColor":  "#0c8599",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  1,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  null,
+                         "seed":  13308,
+                         "version":  1,
+                         "versionNonce":  468348,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "text":  "[STAGE 4: ADLS GEN2 BRONZE STAGING]\nContainer: abfss://bronze@stlakehouse...\n\n[Path \u0026 Format]\n* Path: abfss://bronze@stlakehousedevsk01.dfs.core.windows.net/\n        subscription_ratecard_rules/\n* Format: Snappy-compressed Parquet (Immutable raw audit log)\n\n[Unity Catalog Governance]\n* Governed External Location: loc_bronze_lakehouse\n* Storage Credential: Azure Databricks Access Connector\n* Zero-Trust Hardening: [DBFS_DISABLED] enforced.\n  No legacy /mnt/ paths or plaintext storage access keys.\n\n[Data Payload]\n* Contains serialized struct array strings ready for distributed\n  parsing and explosion in Databricks.",
+                         "fontSize":  12,
+                         "fontFamily":  3,
+                         "textAlign":  "left",
+                         "verticalAlign":  "top",
+                         "baseline":  14,
+                         "containerId":  "node_bronze_storage",
+                         "originalText":  "[STAGE 4: ADLS GEN2 BRONZE STAGING]\nContainer: abfss://bronze@stlakehouse...\n\n[Path \u0026 Format]\n* Path: abfss://bronze@stlakehousedevsk01.dfs.core.windows.net/\n        subscription_ratecard_rules/\n* Format: Snappy-compressed Parquet (Immutable raw audit log)\n\n[Unity Catalog Governance]\n* Governed External Location: loc_bronze_lakehouse\n* Storage Credential: Azure Databricks Access Connector\n* Zero-Trust Hardening: [DBFS_DISABLED] enforced.\n  No legacy /mnt/ paths or plaintext storage access keys.\n\n[Data Payload]\n* Contains serialized struct array strings ready for distributed\n  parsing and explosion in Databricks.",
+                         "lineHeight":  1.25
+                     },
+                     {
+                         "id":  "arr_copy_to_bronze",
+                         "type":  "arrow",
+                         "x":  1340,
+                         "y":  440,
+                         "width":  60,
+                         "height":  0,
+                         "angle":  0,
+                         "strokeColor":  "#e67700",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  2
+                                       },
+                         "seed":  24013,
+                         "version":  1,
+                         "versionNonce":  898232,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "points":  [
+                                        [
+                                            0,
+                                            0
+                                        ],
+                                        [
+                                            60,
+                                            0
+                                        ]
+                                    ],
+                         "lastCommittedPoint":  null,
+                         "startBinding":  {
+                                              "gap":  1,
+                                              "focus":  0,
+                                              "elementId":  "node_adf_copy"
+                                          },
+                         "endBinding":  {
+                                            "gap":  1,
+                                            "focus":  0,
+                                            "elementId":  "node_bronze_storage"
+                                        },
+                         "startArrowhead":  null,
+                         "endArrowhead":  "arrow"
+                     },
+                     {
+                         "id":  "node_dbricks_silver",
+                         "type":  "rectangle",
+                         "x":  1820,
+                         "y":  160,
+                         "width":  450,
+                         "height":  600,
+                         "angle":  0,
+                         "strokeColor":  "#7950f2",
+                         "backgroundColor":  "#f3f0ff",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  3
+                                       },
+                         "seed":  59700,
+                         "version":  1,
+                         "versionNonce":  925199,
+                         "isDeleted":  false,
+                         "boundElements":  [
+                                               {
+                                                   "id":  "node_dbricks_silver_txt",
+                                                   "type":  "text"
+                                               }
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false
+                     },
+                     {
+                         "id":  "node_dbricks_silver_txt",
+                         "type":  "text",
+                         "x":  1834,
+                         "y":  174,
+                         "width":  422,
+                         "height":  572,
+                         "angle":  0,
+                         "strokeColor":  "#7950f2",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  1,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  null,
+                         "seed":  91994,
+                         "version":  1,
+                         "versionNonce":  705069,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "text":  "[STAGE 5: DATABRICKS SILVER NOTEBOOK]\nNotebook: 02_silver_transform (PySpark)\n\n[Q: What parameters did we receive from ADF?]\nInjected via ADF baseParameters -\u003e Databricks dbutils.widgets:\n* execution_date = @{utcnow()} (Trigger timestamp / batch ID)\n* env = @{pipeline().parameters.p_environment} (dev / qa / prod)\n* catalog_name = @{pipeline().parameters.p_catalog_name} (3-level namespace)\n* Optional: batch_id = @{pipeline().RunId}, source_path\n\n[Q: Is read from bronze also based on watermark?]\n* ADF Copy Activity already filtered \u0026 landed ONLY the delta records.\n* Silver reads the newly landed batch files (or uses Auto Loader / checkpoints).\n\n[Q: Merge into existing table for idempotency]\n1. Schema Enforcement: from_json(tier_pricing_rules, TierPricingStructSchema)\n2. Lateral Explosion: LATERAL VIEW explode(tier_pricing_rules_parsed) AS tier\n3. Unbounded Tier Sentinel: coalesce(max_usage, 999999999999.0)\n4. Surrogate Hashing: SHA-256(pricing_rule_id || tier_number) AS tier_rule_id\n5. ACID MERGE: MERGE INTO {catalog}.silver.silver_ratecard_rules\n   Guarantees strict idempotency â€” re-running never creates duplicate tiers!",
+                         "fontSize":  11,
+                         "fontFamily":  3,
+                         "textAlign":  "left",
+                         "verticalAlign":  "top",
+                         "baseline":  14,
+                         "containerId":  "node_dbricks_silver",
+                         "originalText":  "[STAGE 5: DATABRICKS SILVER NOTEBOOK]\nNotebook: 02_silver_transform (PySpark)\n\n[Q: What parameters did we receive from ADF?]\nInjected via ADF baseParameters -\u003e Databricks dbutils.widgets:\n* execution_date = @{utcnow()} (Trigger timestamp / batch ID)\n* env = @{pipeline().parameters.p_environment} (dev / qa / prod)\n* catalog_name = @{pipeline().parameters.p_catalog_name} (3-level namespace)\n* Optional: batch_id = @{pipeline().RunId}, source_path\n\n[Q: Is read from bronze also based on watermark?]\n* ADF Copy Activity already filtered \u0026 landed ONLY the delta records.\n* Silver reads the newly landed batch files (or uses Auto Loader / checkpoints).\n\n[Q: Merge into existing table for idempotency]\n1. Schema Enforcement: from_json(tier_pricing_rules, TierPricingStructSchema)\n2. Lateral Explosion: LATERAL VIEW explode(tier_pricing_rules_parsed) AS tier\n3. Unbounded Tier Sentinel: coalesce(max_usage, 999999999999.0)\n4. Surrogate Hashing: SHA-256(pricing_rule_id || tier_number) AS tier_rule_id\n5. ACID MERGE: MERGE INTO {catalog}.silver.silver_ratecard_rules\n   Guarantees strict idempotency â€” re-running never creates duplicate tiers!",
+                         "lineHeight":  1.25
+                     },
+                     {
+                         "id":  "arr_bronze_to_silver",
+                         "type":  "arrow",
+                         "x":  1760,
+                         "y":  440,
+                         "width":  60,
+                         "height":  0,
+                         "angle":  0,
+                         "strokeColor":  "#0c8599",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  2
+                                       },
+                         "seed":  54800,
+                         "version":  1,
+                         "versionNonce":  850595,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "points":  [
+                                        [
+                                            0,
+                                            0
+                                        ],
+                                        [
+                                            60,
+                                            0
+                                        ]
+                                    ],
+                         "lastCommittedPoint":  null,
+                         "startBinding":  {
+                                              "gap":  1,
+                                              "focus":  0,
+                                              "elementId":  "node_bronze_storage"
+                                          },
+                         "endBinding":  {
+                                            "gap":  1,
+                                            "focus":  0,
+                                            "elementId":  "node_dbricks_silver"
+                                        },
+                         "startArrowhead":  null,
+                         "endArrowhead":  "arrow"
+                     },
+                     {
+                         "id":  "node_dbricks_gold",
+                         "type":  "rectangle",
+                         "x":  2330,
+                         "y":  160,
+                         "width":  470,
+                         "height":  600,
+                         "angle":  0,
+                         "strokeColor":  "#2f9e44",
+                         "backgroundColor":  "#ebfbee",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  3
+                                       },
+                         "seed":  50670,
+                         "version":  1,
+                         "versionNonce":  489320,
+                         "isDeleted":  false,
+                         "boundElements":  [
+                                               {
+                                                   "id":  "node_dbricks_gold_txt",
+                                                   "type":  "text"
+                                               }
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false
+                     },
+                     {
+                         "id":  "node_dbricks_gold_txt",
+                         "type":  "text",
+                         "x":  2344,
+                         "y":  174,
+                         "width":  442,
+                         "height":  572,
+                         "angle":  0,
+                         "strokeColor":  "#2f9e44",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  1,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  null,
+                         "seed":  94533,
+                         "version":  1,
+                         "versionNonce":  960525,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "text":  "[STAGE 6: DATABRICKS GOLD NOTEBOOK]\nNotebook: 03_gold_star_schema_load\n\n[Q: What do we parameterize here normally?]\n* execution_date: Evaluates SCD2 active validity flag:\n  is_current = (date_start \u003c= current_date AND date_end \u003e= current_date)\n* catalog_name: Injects 3-level target namespace ({catalog}.gold)\n* env: Selects dev / qa / prod catalog\n* batch_id: Injected into audit metadata column (dw_inserted_at)\n\n[Conformed Dimension Lookups \u0026 Joins]\n* Reads pre-existing conformed dims:\n  {catalog}.gold.dim_customer \u0026 {catalog}.gold.dim_part\n\n[Late-Arriving Dimension Handling]\n* Left-joins customer_id and part_number against dimensions.\n* Unmatched records fallback to -1 (UNKNOWN surrogate key).\n* Prevents data loss or pipeline crashes when source dimensions lag.\n\n[Persisted Star Schema Delta Tables]\n1. {catalog}.gold.dim_pricing_rule (Dimension header)\n2. {catalog}.gold.dim_ratecard_tiers (Exploded tier outrigger dimension)",
+                         "fontSize":  11,
+                         "fontFamily":  3,
+                         "textAlign":  "left",
+                         "verticalAlign":  "top",
+                         "baseline":  14,
+                         "containerId":  "node_dbricks_gold",
+                         "originalText":  "[STAGE 6: DATABRICKS GOLD NOTEBOOK]\nNotebook: 03_gold_star_schema_load\n\n[Q: What do we parameterize here normally?]\n* execution_date: Evaluates SCD2 active validity flag:\n  is_current = (date_start \u003c= current_date AND date_end \u003e= current_date)\n* catalog_name: Injects 3-level target namespace ({catalog}.gold)\n* env: Selects dev / qa / prod catalog\n* batch_id: Injected into audit metadata column (dw_inserted_at)\n\n[Conformed Dimension Lookups \u0026 Joins]\n* Reads pre-existing conformed dims:\n  {catalog}.gold.dim_customer \u0026 {catalog}.gold.dim_part\n\n[Late-Arriving Dimension Handling]\n* Left-joins customer_id and part_number against dimensions.\n* Unmatched records fallback to -1 (UNKNOWN surrogate key).\n* Prevents data loss or pipeline crashes when source dimensions lag.\n\n[Persisted Star Schema Delta Tables]\n1. {catalog}.gold.dim_pricing_rule (Dimension header)\n2. {catalog}.gold.dim_ratecard_tiers (Exploded tier outrigger dimension)",
+                         "lineHeight":  1.25
+                     },
+                     {
+                         "id":  "arr_silver_to_gold",
+                         "type":  "arrow",
+                         "x":  2270,
+                         "y":  440,
+                         "width":  60,
+                         "height":  0,
+                         "angle":  0,
+                         "strokeColor":  "#7950f2",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  2
+                                       },
+                         "seed":  64280,
+                         "version":  1,
+                         "versionNonce":  174503,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "points":  [
+                                        [
+                                            0,
+                                            0
+                                        ],
+                                        [
+                                            60,
+                                            0
+                                        ]
+                                    ],
+                         "lastCommittedPoint":  null,
+                         "startBinding":  {
+                                              "gap":  1,
+                                              "focus":  0,
+                                              "elementId":  "node_dbricks_silver"
+                                          },
+                         "endBinding":  {
+                                            "gap":  1,
+                                            "focus":  0,
+                                            "elementId":  "node_dbricks_gold"
+                                        },
+                         "startArrowhead":  null,
+                         "endArrowhead":  "arrow"
+                     },
+                     {
+                         "id":  "node_sink_unity",
+                         "type":  "rectangle",
+                         "x":  2870,
+                         "y":  150,
+                         "width":  450,
+                         "height":  340,
+                         "angle":  0,
+                         "strokeColor":  "#0ca678",
+                         "backgroundColor":  "#e6fcf5",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  3
+                                       },
+                         "seed":  20970,
+                         "version":  1,
+                         "versionNonce":  685629,
+                         "isDeleted":  false,
+                         "boundElements":  [
+                                               {
+                                                   "id":  "node_sink_unity_txt",
+                                                   "type":  "text"
+                                               }
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false
+                     },
+                     {
+                         "id":  "node_sink_unity_txt",
+                         "type":  "text",
+                         "x":  2884,
+                         "y":  164,
+                         "width":  422,
+                         "height":  312,
+                         "angle":  0,
+                         "strokeColor":  "#0ca678",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  1,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  null,
+                         "seed":  98766,
+                         "version":  1,
+                         "versionNonce":  302599,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "text":  "[SINK 1: UNITY CATALOG DELTA TABLES]\nTables: dim_pricing_rule \u0026 dim_ratecard_tiers\n\n[Q: Any specific thing to look for here?]\n1. 3-Level Namespace: \u003ccatalog\u003e.\u003cschema\u003e.\u003ctable\u003e\n   Fully qualified: adb_ratecard_dev_001.gold.dim_pricing_rule\n2. Storage Credential \u0026 External Location:\n   Direct ABFSS paths backed by Azure Managed Identity Access Connector.\n   Zero DBFS mount paths ([DBFS_DISABLED] enforced).\n3. Delta Optimizations:\n   Liquid Clustering: CLUSTER BY (pricing_rule_key)\n   Deletion Vectors enabled for fast non-rewriting updates.\n   Column Mapping: delta.columnMapping.mode = \u0027name\u0027.\n4. Fine-Grained RBAC Governance:\n   GRANT SELECT ON TABLE ... TO data_analysts;\n   GRANT MODIFY ON TABLE ... TO pipeline_spn;",
+                         "fontSize":  11,
+                         "fontFamily":  3,
+                         "textAlign":  "left",
+                         "verticalAlign":  "top",
+                         "baseline":  14,
+                         "containerId":  "node_sink_unity",
+                         "originalText":  "[SINK 1: UNITY CATALOG DELTA TABLES]\nTables: dim_pricing_rule \u0026 dim_ratecard_tiers\n\n[Q: Any specific thing to look for here?]\n1. 3-Level Namespace: \u003ccatalog\u003e.\u003cschema\u003e.\u003ctable\u003e\n   Fully qualified: adb_ratecard_dev_001.gold.dim_pricing_rule\n2. Storage Credential \u0026 External Location:\n   Direct ABFSS paths backed by Azure Managed Identity Access Connector.\n   Zero DBFS mount paths ([DBFS_DISABLED] enforced).\n3. Delta Optimizations:\n   Liquid Clustering: CLUSTER BY (pricing_rule_key)\n   Deletion Vectors enabled for fast non-rewriting updates.\n   Column Mapping: delta.columnMapping.mode = \u0027name\u0027.\n4. Fine-Grained RBAC Governance:\n   GRANT SELECT ON TABLE ... TO data_analysts;\n   GRANT MODIFY ON TABLE ... TO pipeline_spn;",
+                         "lineHeight":  1.25
+                     },
+                     {
+                         "id":  "arr_gold_to_unity",
+                         "type":  "arrow",
+                         "x":  2800,
+                         "y":  330,
+                         "width":  70,
+                         "height":  80,
+                         "angle":  0,
+                         "strokeColor":  "#2f9e44",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  2
+                                       },
+                         "seed":  81363,
+                         "version":  1,
+                         "versionNonce":  886286,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "points":  [
+                                        [
+                                            0,
+                                            0
+                                        ],
+                                        [
+                                            70,
+                                            -80
+                                        ]
+                                    ],
+                         "lastCommittedPoint":  null,
+                         "startBinding":  {
+                                              "gap":  1,
+                                              "focus":  0,
+                                              "elementId":  "node_dbricks_gold"
+                                          },
+                         "endBinding":  {
+                                            "gap":  1,
+                                            "focus":  0,
+                                            "elementId":  "node_sink_unity"
+                                        },
+                         "startArrowhead":  null,
+                         "endArrowhead":  "arrow"
+                     },
+                     {
+                         "id":  "node_sink_adw",
+                         "type":  "rectangle",
+                         "x":  2870,
+                         "y":  520,
+                         "width":  450,
+                         "height":  360,
+                         "angle":  0,
+                         "strokeColor":  "#d9480f",
+                         "backgroundColor":  "#ffe8cc",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  3
+                                       },
+                         "seed":  13402,
+                         "version":  1,
+                         "versionNonce":  798586,
+                         "isDeleted":  false,
+                         "boundElements":  [
+                                               {
+                                                   "id":  "node_sink_adw_txt",
+                                                   "type":  "text"
+                                               }
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false
+                     },
+                     {
+                         "id":  "node_sink_adw_txt",
+                         "type":  "text",
+                         "x":  2884,
+                         "y":  534,
+                         "width":  422,
+                         "height":  332,
+                         "angle":  0,
+                         "strokeColor":  "#d9480f",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  1,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  null,
+                         "seed":  61406,
+                         "version":  1,
+                         "versionNonce":  179978,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "text":  "[SINK 2: ORACLE ADW ENTERPRISE DW]\nTarget: Autonomous Data Warehouse (ADW)\n\n[Q: How did we connect to this?]\n[Q: Did we pass wallet, JDBC drivers, credentials to notebook \u0026 clusters?]\n1. Oracle Client Wallet (mTLS):\n   cwallet.sso, tnsnames.ora, ojdbc.properties\n   Stored in secure ADLS container / Key Vault, mounted to cluster node via init script.\n2. JDBC Drivers \u0026 PKI Jars:\n   ojdbc8.jar / ojdbc11.jar + oraclepki.jar, osdt_core.jar\n   installed as Databricks Cluster-Scoped Libraries.\n3. Secret Scopes for Credentials:\n   user = dbutils.secrets.get(scope=\"kv-scope\", key=\"adw-username\")\n   pwd  = dbutils.secrets.get(scope=\"kv-scope\", key=\"adw-password\")\n4. JDBC Connection URL:\n   jdbc:oracle:thin:@myadw_high?TNS_ADMIN=/path/to/unzipped_wallet\n5. Enterprise Alternative:\n   ADF Copy Activity reads Gold Delta and sinks to Oracle ADW directly,\n   decoupling JDBC egress from the Spark cluster!",
+                         "fontSize":  11,
+                         "fontFamily":  3,
+                         "textAlign":  "left",
+                         "verticalAlign":  "top",
+                         "baseline":  14,
+                         "containerId":  "node_sink_adw",
+                         "originalText":  "[SINK 2: ORACLE ADW ENTERPRISE DW]\nTarget: Autonomous Data Warehouse (ADW)\n\n[Q: How did we connect to this?]\n[Q: Did we pass wallet, JDBC drivers, credentials to notebook \u0026 clusters?]\n1. Oracle Client Wallet (mTLS):\n   cwallet.sso, tnsnames.ora, ojdbc.properties\n   Stored in secure ADLS container / Key Vault, mounted to cluster node via init script.\n2. JDBC Drivers \u0026 PKI Jars:\n   ojdbc8.jar / ojdbc11.jar + oraclepki.jar, osdt_core.jar\n   installed as Databricks Cluster-Scoped Libraries.\n3. Secret Scopes for Credentials:\n   user = dbutils.secrets.get(scope=\"kv-scope\", key=\"adw-username\")\n   pwd  = dbutils.secrets.get(scope=\"kv-scope\", key=\"adw-password\")\n4. JDBC Connection URL:\n   jdbc:oracle:thin:@myadw_high?TNS_ADMIN=/path/to/unzipped_wallet\n5. Enterprise Alternative:\n   ADF Copy Activity reads Gold Delta and sinks to Oracle ADW directly,\n   decoupling JDBC egress from the Spark cluster!",
+                         "lineHeight":  1.25
+                     },
+                     {
+                         "id":  "arr_gold_to_adw",
+                         "type":  "arrow",
+                         "x":  2800,
+                         "y":  500,
+                         "width":  70,
+                         "height":  70,
+                         "angle":  0,
+                         "strokeColor":  "#2f9e44",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  2
+                                       },
+                         "seed":  15623,
+                         "version":  1,
+                         "versionNonce":  851611,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "points":  [
+                                        [
+                                            0,
+                                            0
+                                        ],
+                                        [
+                                            70,
+                                            70
+                                        ]
+                                    ],
+                         "lastCommittedPoint":  null,
+                         "startBinding":  {
+                                              "gap":  1,
+                                              "focus":  0,
+                                              "elementId":  "node_dbricks_gold"
+                                          },
+                         "endBinding":  {
+                                            "gap":  1,
+                                            "focus":  0,
+                                            "elementId":  "node_sink_adw"
+                                        },
+                         "startArrowhead":  null,
+                         "endArrowhead":  "arrow"
+                     },
+                     {
+                         "id":  "node_watermark_update",
+                         "type":  "rectangle",
+                         "x":  2160,
+                         "y":  800,
+                         "width":  640,
+                         "height":  320,
+                         "angle":  0,
+                         "strokeColor":  "#ae3ec9",
+                         "backgroundColor":  "#f8f0fc",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  3
+                                       },
+                         "seed":  39159,
+                         "version":  1,
+                         "versionNonce":  790008,
+                         "isDeleted":  false,
+                         "boundElements":  [
+                                               {
+                                                   "id":  "node_watermark_update_txt",
+                                                   "type":  "text"
+                                               }
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false
+                     },
+                     {
+                         "id":  "node_watermark_update_txt",
+                         "type":  "text",
+                         "x":  2174,
+                         "y":  814,
+                         "width":  612,
+                         "height":  292,
+                         "angle":  0,
+                         "strokeColor":  "#ae3ec9",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  1,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  null,
+                         "seed":  93086,
+                         "version":  1,
+                         "versionNonce":  844866,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "text":  "[UPDATE SOURCE WATERMARK: 2-STAGE ATOMIC COMMIT]\nExecuted at Cell 5 of Gold Notebook (03_gold_star_schema_load)\n\n[Trigger Condition]: Executes ONLY AFTER Gold transactions successfully commit.\n\n1. ACID MERGE into Unity Catalog Control Table:\n   MERGE INTO {catalog}.control.pipeline_watermark_control t\n   USING (\n     SELECT \u0027pl_ratecard_master_orchestrator\u0027 AS pipeline_name,\n            \u0027billing_oltp.subscription_ratecard_rules\u0027 AS source_table,\n            TIMESTAMP \u0027{new_watermark}\u0027 AS last_processed_watermark,\n            {rows_processed} AS rows_processed,\n            \u0027SUCCESS\u0027 AS last_run_status, current_timestamp() AS updated_at\n   ) s ON t.pipeline_name = s.pipeline_name\n   WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *;\n\n2. Overwrite Checkpoint JSON for Next ADF Run:\n   dbutils.fs.put(\n     \"abfss://checkpoints@stlakehousedevsk01.dfs.core.windows.net/watermarks/ratecard_watermark.json\",\n     json.dumps({\"last_watermark\": str(new_watermark), \"pipeline_name\": \"...\", \"updated_at\": \"...\"}),\n     overwrite=True\n   )\n-\u003e Exactly-once guarantee: If Silver or Gold fails, watermark is NEVER updated!",
+                         "fontSize":  11,
+                         "fontFamily":  3,
+                         "textAlign":  "left",
+                         "verticalAlign":  "top",
+                         "baseline":  14,
+                         "containerId":  "node_watermark_update",
+                         "originalText":  "[UPDATE SOURCE WATERMARK: 2-STAGE ATOMIC COMMIT]\nExecuted at Cell 5 of Gold Notebook (03_gold_star_schema_load)\n\n[Trigger Condition]: Executes ONLY AFTER Gold transactions successfully commit.\n\n1. ACID MERGE into Unity Catalog Control Table:\n   MERGE INTO {catalog}.control.pipeline_watermark_control t\n   USING (\n     SELECT \u0027pl_ratecard_master_orchestrator\u0027 AS pipeline_name,\n            \u0027billing_oltp.subscription_ratecard_rules\u0027 AS source_table,\n            TIMESTAMP \u0027{new_watermark}\u0027 AS last_processed_watermark,\n            {rows_processed} AS rows_processed,\n            \u0027SUCCESS\u0027 AS last_run_status, current_timestamp() AS updated_at\n   ) s ON t.pipeline_name = s.pipeline_name\n   WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *;\n\n2. Overwrite Checkpoint JSON for Next ADF Run:\n   dbutils.fs.put(\n     \"abfss://checkpoints@stlakehousedevsk01.dfs.core.windows.net/watermarks/ratecard_watermark.json\",\n     json.dumps({\"last_watermark\": str(new_watermark), \"pipeline_name\": \"...\", \"updated_at\": \"...\"}),\n     overwrite=True\n   )\n-\u003e Exactly-once guarantee: If Silver or Gold fails, watermark is NEVER updated!",
+                         "lineHeight":  1.25
+                     },
+                     {
+                         "id":  "arr_gold_to_wmupdate",
+                         "type":  "arrow",
+                         "x":  2560,
+                         "y":  760,
+                         "width":  0,
+                         "height":  40,
+                         "angle":  0,
+                         "strokeColor":  "#ae3ec9",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  2
+                                       },
+                         "seed":  83654,
+                         "version":  1,
+                         "versionNonce":  199518,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "points":  [
+                                        [
+                                            0,
+                                            0
+                                        ],
+                                        [
+                                            0,
+                                            40
+                                        ]
+                                    ],
+                         "lastCommittedPoint":  null,
+                         "startBinding":  {
+                                              "gap":  1,
+                                              "focus":  0,
+                                              "elementId":  "node_dbricks_gold"
+                                          },
+                         "endBinding":  {
+                                            "gap":  1,
+                                            "focus":  0,
+                                            "elementId":  "node_watermark_update"
+                                        },
+                         "startArrowhead":  null,
+                         "endArrowhead":  "arrow"
+                     },
+                     {
+                         "id":  "arr_wmupdate_to_store",
+                         "type":  "arrow",
+                         "x":  2160,
+                         "y":  960,
+                         "width":  1900,
+                         "height":  440,
+                         "angle":  0,
+                         "strokeColor":  "#ae3ec9",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  2
+                                       },
+                         "seed":  77911,
+                         "version":  1,
+                         "versionNonce":  725973,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "points":  [
+                                        [
+                                            0,
+                                            0
+                                        ],
+                                        [
+                                            -1900,
+                                            -440
+                                        ]
+                                    ],
+                         "lastCommittedPoint":  null,
+                         "startBinding":  {
+                                              "gap":  1,
+                                              "focus":  0,
+                                              "elementId":  "node_watermark_update"
+                                          },
+                         "endBinding":  {
+                                            "gap":  1,
+                                            "focus":  0,
+                                            "elementId":  "node_watermark_store"
+                                        },
+                         "startArrowhead":  null,
+                         "endArrowhead":  "arrow"
+                     },
+                     {
+                         "id":  "node_unity_catalog",
+                         "type":  "rectangle",
+                         "x":  1380,
+                         "y":  800,
+                         "width":  740,
+                         "height":  320,
+                         "angle":  0,
+                         "strokeColor":  "#495057",
+                         "backgroundColor":  "#f1f3f5",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  3
+                                       },
+                         "seed":  55109,
+                         "version":  1,
+                         "versionNonce":  234528,
+                         "isDeleted":  false,
+                         "boundElements":  [
+                                               {
+                                                   "id":  "node_unity_catalog_txt",
+                                                   "type":  "text"
+                                               }
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false
+                     },
+                     {
+                         "id":  "node_unity_catalog_txt",
+                         "type":  "text",
+                         "x":  1394,
+                         "y":  814,
+                         "width":  712,
+                         "height":  292,
+                         "angle":  0,
+                         "strokeColor":  "#495057",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  1,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  null,
+                         "seed":  68439,
+                         "version":  1,
+                         "versionNonce":  358992,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "text":  "[CENTRAL GOVERNANCE: DATABRICKS UNITY CATALOG METASTORE]\nCatalog: adb_ratecard_{env}_001 | Managed Identity: access-connector-databricks-dev\n\n[3-Level Namespace Architecture: \u003ccatalog\u003e.\u003cschema\u003e.\u003ctable\u003e]\n* bronze schema : Governed External Location pointer (loc_bronze_lakehouse)\n* silver schema : silver_ratecard_rules (cleansed headers) \u0026 silver_ratecard_tier_rules (exploded tiers)\n* gold schema   : dim_pricing_rule, dim_ratecard_tiers, dim_customer, dim_part\n* control schema: pipeline_watermark_control (ACID pipeline state \u0026 audit log)\n\n[Key Governance Pillars]\n1. Zero-Trust Access: Enforces [DBFS_DISABLED]; all access mediated via Azure Databricks Access Connector (Managed Identity).\n2. End-to-End Lineage: Automated table and column lineage traced from Bronze ingestion to Gold OLAP tables.\n3. Centralized Auditing: Full capture of user queries, service principal actions, and RBAC grants.",
+                         "fontSize":  11,
+                         "fontFamily":  3,
+                         "textAlign":  "left",
+                         "verticalAlign":  "top",
+                         "baseline":  14,
+                         "containerId":  "node_unity_catalog",
+                         "originalText":  "[CENTRAL GOVERNANCE: DATABRICKS UNITY CATALOG METASTORE]\nCatalog: adb_ratecard_{env}_001 | Managed Identity: access-connector-databricks-dev\n\n[3-Level Namespace Architecture: \u003ccatalog\u003e.\u003cschema\u003e.\u003ctable\u003e]\n* bronze schema : Governed External Location pointer (loc_bronze_lakehouse)\n* silver schema : silver_ratecard_rules (cleansed headers) \u0026 silver_ratecard_tier_rules (exploded tiers)\n* gold schema   : dim_pricing_rule, dim_ratecard_tiers, dim_customer, dim_part\n* control schema: pipeline_watermark_control (ACID pipeline state \u0026 audit log)\n\n[Key Governance Pillars]\n1. Zero-Trust Access: Enforces [DBFS_DISABLED]; all access mediated via Azure Databricks Access Connector (Managed Identity).\n2. End-to-End Lineage: Automated table and column lineage traced from Bronze ingestion to Gold OLAP tables.\n3. Centralized Auditing: Full capture of user queries, service principal actions, and RBAC grants.",
+                         "lineHeight":  1.25
+                     },
+                     {
+                         "id":  "arr_uc_to_silver",
+                         "type":  "arrow",
+                         "x":  1750,
+                         "y":  800,
+                         "width":  120,
+                         "height":  40,
+                         "angle":  0,
+                         "strokeColor":  "#495057",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  2
+                                       },
+                         "seed":  75576,
+                         "version":  1,
+                         "versionNonce":  932571,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "points":  [
+                                        [
+                                            0,
+                                            0
+                                        ],
+                                        [
+                                            120,
+                                            -40
+                                        ]
+                                    ],
+                         "lastCommittedPoint":  null,
+                         "startBinding":  {
+                                              "gap":  1,
+                                              "focus":  0,
+                                              "elementId":  "node_unity_catalog"
+                                          },
+                         "endBinding":  {
+                                            "gap":  1,
+                                            "focus":  0,
+                                            "elementId":  "node_dbricks_silver"
+                                        },
+                         "startArrowhead":  null,
+                         "endArrowhead":  "arrow"
+                     },
+                     {
+                         "id":  "arr_uc_to_gold",
+                         "type":  "arrow",
+                         "x":  2050,
+                         "y":  800,
+                         "width":  300,
+                         "height":  40,
+                         "angle":  0,
+                         "strokeColor":  "#495057",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  2
+                                       },
+                         "seed":  71949,
+                         "version":  1,
+                         "versionNonce":  597504,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "points":  [
+                                        [
+                                            0,
+                                            0
+                                        ],
+                                        [
+                                            300,
+                                            -40
+                                        ]
+                                    ],
+                         "lastCommittedPoint":  null,
+                         "startBinding":  {
+                                              "gap":  1,
+                                              "focus":  0,
+                                              "elementId":  "node_unity_catalog"
+                                          },
+                         "endBinding":  {
+                                            "gap":  1,
+                                            "focus":  0,
+                                            "elementId":  "node_dbricks_gold"
+                                        },
+                         "startArrowhead":  null,
+                         "endArrowhead":  "arrow"
+                     },
+                     {
+                         "id":  "banner_ref",
+                         "type":  "rectangle",
+                         "x":  60,
+                         "y":  1180,
+                         "width":  3460,
+                         "height":  70,
+                         "angle":  0,
+                         "strokeColor":  "#ffffff",
+                         "backgroundColor":  "#343a40",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  3
+                                       },
+                         "seed":  21321,
+                         "version":  1,
+                         "versionNonce":  640075,
+                         "isDeleted":  false,
+                         "boundElements":  [
+                                               {
+                                                   "id":  "banner_ref_txt",
+                                                   "type":  "text"
+                                               }
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false
+                     },
+                     {
+                         "id":  "banner_ref_txt",
+                         "type":  "text",
+                         "x":  74,
+                         "y":  1194,
+                         "width":  3432,
+                         "height":  42,
+                         "angle":  0,
+                         "strokeColor":  "#ffffff",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  1,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  null,
+                         "seed":  27688,
+                         "version":  1,
+                         "versionNonce":  955187,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "text":  "REFERENCE ARCHITECTURE CHEATSHEET: ADF \u0026 DATABRICKS PARAMETER HIERARCHIES \u0026 PASSING PATTERNS\n\nTop-down reference of all parameter types, syntaxes, cross-engine handoffs, and Databricks runtime execution options.",
+                         "fontSize":  14,
+                         "fontFamily":  3,
+                         "textAlign":  "left",
+                         "verticalAlign":  "top",
+                         "baseline":  14,
+                         "containerId":  "banner_ref",
+                         "originalText":  "REFERENCE ARCHITECTURE CHEATSHEET: ADF \u0026 DATABRICKS PARAMETER HIERARCHIES \u0026 PASSING PATTERNS\n\nTop-down reference of all parameter types, syntaxes, cross-engine handoffs, and Databricks runtime execution options.",
+                         "lineHeight":  1.25
+                     },
+                     {
+                         "id":  "ref_col_1",
+                         "type":  "rectangle",
+                         "x":  60,
+                         "y":  1270,
+                         "width":  780,
+                         "height":  420,
+                         "angle":  0,
+                         "strokeColor":  "#adb5bd",
+                         "backgroundColor":  "#f8f9fa",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  3
+                                       },
+                         "seed":  51524,
+                         "version":  1,
+                         "versionNonce":  901545,
+                         "isDeleted":  false,
+                         "boundElements":  [
+                                               {
+                                                   "id":  "ref_col_1_txt",
+                                                   "type":  "text"
+                                               }
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false
+                     },
+                     {
+                         "id":  "ref_col_1_txt",
+                         "type":  "text",
+                         "x":  74,
+                         "y":  1284,
+                         "width":  752,
+                         "height":  392,
+                         "angle":  0,
+                         "strokeColor":  "#adb5bd",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  1,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  null,
+                         "seed":  78593,
+                         "version":  1,
+                         "versionNonce":  897589,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "text":  "SECTION 1: ADF PARAMETER HIERARCHY\n\n1. Global Parameters: Factory-wide constants\n   Syntax: @pipeline().globalParameters.env\n   Use: Base URLs, alert emails, enterprise tags\n\n2. Pipeline Parameters: Injected on trigger/run\n   Syntax: @pipeline().parameters.p_watermark\n   Use: Execution dates, batch IDs, environment\n\n3. Pipeline Variables: Internal mutable state\n   Syntax: @variables(\u0027v_loop_counter\u0027)\n   Modified via: \u0027Set Variable\u0027 or \u0027Append Variable\u0027\n\n4. System Variables (Runtime Injected):\n   @pipeline().TriggerTime    (ISO timestamp)\n   @pipeline().DataFactory    (ADF factory name)\n   @pipeline().RunId          (Unique GUID)\n   @item()                    (Inside ForEach iterator)\n\n5. Inter-Activity Dynamic Passing:\n   @activity(\u0027act_get_watermark\u0027).output.firstRow.last_watermark\n   @activity(\u0027act_copy_step\u0027).output.rowsCopied",
+                         "fontSize":  12,
+                         "fontFamily":  3,
+                         "textAlign":  "left",
+                         "verticalAlign":  "top",
+                         "baseline":  14,
+                         "containerId":  "ref_col_1",
+                         "originalText":  "SECTION 1: ADF PARAMETER HIERARCHY\n\n1. Global Parameters: Factory-wide constants\n   Syntax: @pipeline().globalParameters.env\n   Use: Base URLs, alert emails, enterprise tags\n\n2. Pipeline Parameters: Injected on trigger/run\n   Syntax: @pipeline().parameters.p_watermark\n   Use: Execution dates, batch IDs, environment\n\n3. Pipeline Variables: Internal mutable state\n   Syntax: @variables(\u0027v_loop_counter\u0027)\n   Modified via: \u0027Set Variable\u0027 or \u0027Append Variable\u0027\n\n4. System Variables (Runtime Injected):\n   @pipeline().TriggerTime    (ISO timestamp)\n   @pipeline().DataFactory    (ADF factory name)\n   @pipeline().RunId          (Unique GUID)\n   @item()                    (Inside ForEach iterator)\n\n5. Inter-Activity Dynamic Passing:\n   @activity(\u0027act_get_watermark\u0027).output.firstRow.last_watermark\n   @activity(\u0027act_copy_step\u0027).output.rowsCopied",
+                         "lineHeight":  1.25
+                     },
+                     {
+                         "id":  "ref_col_2",
+                         "type":  "rectangle",
+                         "x":  870,
+                         "y":  1270,
+                         "width":  820,
+                         "height":  420,
+                         "angle":  0,
+                         "strokeColor":  "#adb5bd",
+                         "backgroundColor":  "#f8f9fa",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  3
+                                       },
+                         "seed":  36433,
+                         "version":  1,
+                         "versionNonce":  637853,
+                         "isDeleted":  false,
+                         "boundElements":  [
+                                               {
+                                                   "id":  "ref_col_2_txt",
+                                                   "type":  "text"
+                                               }
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false
+                     },
+                     {
+                         "id":  "ref_col_2_txt",
+                         "type":  "text",
+                         "x":  884,
+                         "y":  1284,
+                         "width":  792,
+                         "height":  392,
+                         "angle":  0,
+                         "strokeColor":  "#adb5bd",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  1,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  null,
+                         "seed":  60439,
+                         "version":  1,
+                         "versionNonce":  959944,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "text":  "SECTION 2: ADF \u003c--\u003e DATABRICKS BRIDGE\n\n1. ADF Pipeline \u0027baseParameters\u0027 Definition:\n   \"baseParameters\": {\n     \"execution_date\": \"@{pipeline().TriggerTime}\",\n     \"env\": \"@{pipeline().parameters.p_environment}\",\n     \"catalog_name\": \"@{pipeline().parameters.p_catalog_name}\"\n   }\n\n2. Ingesting in Databricks (PySpark):\n   dbutils.widgets.text(\"execution_date\", \"\", \"Exec Date\")\n   dbutils.widgets.text(\"env\", \"dev\", \"Environment\")\n   dbutils.widgets.text(\"catalog_name\", \"adb_ratecard_dev_001\", \"Catalog\")\n\n   exec_date = dbutils.widgets.get(\"execution_date\")\n   env = dbutils.widgets.get(\"env\")\n\n3. Returning Metrics from Databricks to ADF:\n   import json\n   metrics = {\"rows_inserted\": 14500, \"status\": \"COMPLETED\"}\n   dbutils.notebook.exit(json.dumps(metrics))\n\n4. ADF Subsequent Activity Reads Exit Value:\n   @json(activity(\u0027act_run_databricks\u0027).output.runOutput).rows_inserted",
+                         "fontSize":  12,
+                         "fontFamily":  3,
+                         "textAlign":  "left",
+                         "verticalAlign":  "top",
+                         "baseline":  14,
+                         "containerId":  "ref_col_2",
+                         "originalText":  "SECTION 2: ADF \u003c--\u003e DATABRICKS BRIDGE\n\n1. ADF Pipeline \u0027baseParameters\u0027 Definition:\n   \"baseParameters\": {\n     \"execution_date\": \"@{pipeline().TriggerTime}\",\n     \"env\": \"@{pipeline().parameters.p_environment}\",\n     \"catalog_name\": \"@{pipeline().parameters.p_catalog_name}\"\n   }\n\n2. Ingesting in Databricks (PySpark):\n   dbutils.widgets.text(\"execution_date\", \"\", \"Exec Date\")\n   dbutils.widgets.text(\"env\", \"dev\", \"Environment\")\n   dbutils.widgets.text(\"catalog_name\", \"adb_ratecard_dev_001\", \"Catalog\")\n\n   exec_date = dbutils.widgets.get(\"execution_date\")\n   env = dbutils.widgets.get(\"env\")\n\n3. Returning Metrics from Databricks to ADF:\n   import json\n   metrics = {\"rows_inserted\": 14500, \"status\": \"COMPLETED\"}\n   dbutils.notebook.exit(json.dumps(metrics))\n\n4. ADF Subsequent Activity Reads Exit Value:\n   @json(activity(\u0027act_run_databricks\u0027).output.runOutput).rows_inserted",
+                         "lineHeight":  1.25
+                     },
+                     {
+                         "id":  "ref_col_3",
+                         "type":  "rectangle",
+                         "x":  1720,
+                         "y":  1270,
+                         "width":  820,
+                         "height":  420,
+                         "angle":  0,
+                         "strokeColor":  "#adb5bd",
+                         "backgroundColor":  "#f8f9fa",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  3
+                                       },
+                         "seed":  81443,
+                         "version":  1,
+                         "versionNonce":  422212,
+                         "isDeleted":  false,
+                         "boundElements":  [
+                                               {
+                                                   "id":  "ref_col_3_txt",
+                                                   "type":  "text"
+                                               }
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false
+                     },
+                     {
+                         "id":  "ref_col_3_txt",
+                         "type":  "text",
+                         "x":  1734,
+                         "y":  1284,
+                         "width":  792,
+                         "height":  392,
+                         "angle":  0,
+                         "strokeColor":  "#adb5bd",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  1,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  null,
+                         "seed":  65589,
+                         "version":  1,
+                         "versionNonce":  198464,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "text":  "SECTION 3: DATABRICKS INTERNAL PARAMETERS\n\n1. The 4 Databricks Widget Types:\n   * Text:       dbutils.widgets.text(\u0027date\u0027, \u00272026-10-27\u0027, \u0027Date\u0027)\n   * Dropdown:   dbutils.widgets.dropdown(\u0027env\u0027, \u0027dev\u0027, [\u0027dev\u0027,\u0027qa\u0027,\u0027prod\u0027], \u0027Env\u0027)\n   * Combobox:   dbutils.widgets.combobox(\u0027region\u0027, \u0027eastus2\u0027, [\u0027eastus2\u0027,\u0027westus\u0027], \u0027Loc\u0027)\n   * MultiSelect:dbutils.widgets.multiselect(\u0027tables\u0027, \u0027dim_cust\u0027, [\u0027dim_cust\u0027,\u0027dim_part\u0027])\n\n2. Databricks Workflows Task-to-Task Passing:\n   * Upstream (Silver):\n     dbutils.jobs.taskValues.set(key=\u0027record_count\u0027, value=450000)\n   * Downstream (Gold):\n     count = dbutils.jobs.taskValues.get(taskKey=\u0027silver_transform\u0027, key=\u0027record_count\u0027)\n   * Workflow UI Reference: {{tasks.silver_transform.values.record_count}}\n\n3. Workflow Dynamic System Values:\n   {{job.id}} | {{job.run_id}} | {{task.name}} | {{task.start_time}}",
+                         "fontSize":  12,
+                         "fontFamily":  3,
+                         "textAlign":  "left",
+                         "verticalAlign":  "top",
+                         "baseline":  14,
+                         "containerId":  "ref_col_3",
+                         "originalText":  "SECTION 3: DATABRICKS INTERNAL PARAMETERS\n\n1. The 4 Databricks Widget Types:\n   * Text:       dbutils.widgets.text(\u0027date\u0027, \u00272026-10-27\u0027, \u0027Date\u0027)\n   * Dropdown:   dbutils.widgets.dropdown(\u0027env\u0027, \u0027dev\u0027, [\u0027dev\u0027,\u0027qa\u0027,\u0027prod\u0027], \u0027Env\u0027)\n   * Combobox:   dbutils.widgets.combobox(\u0027region\u0027, \u0027eastus2\u0027, [\u0027eastus2\u0027,\u0027westus\u0027], \u0027Loc\u0027)\n   * MultiSelect:dbutils.widgets.multiselect(\u0027tables\u0027, \u0027dim_cust\u0027, [\u0027dim_cust\u0027,\u0027dim_part\u0027])\n\n2. Databricks Workflows Task-to-Task Passing:\n   * Upstream (Silver):\n     dbutils.jobs.taskValues.set(key=\u0027record_count\u0027, value=450000)\n   * Downstream (Gold):\n     count = dbutils.jobs.taskValues.get(taskKey=\u0027silver_transform\u0027, key=\u0027record_count\u0027)\n   * Workflow UI Reference: {{tasks.silver_transform.values.record_count}}\n\n3. Workflow Dynamic System Values:\n   {{job.id}} | {{job.run_id}} | {{task.name}} | {{task.start_time}}",
+                         "lineHeight":  1.25
+                     },
+                     {
+                         "id":  "ref_col_4",
+                         "type":  "rectangle",
+                         "x":  2570,
+                         "y":  1270,
+                         "width":  950,
+                         "height":  420,
+                         "angle":  0,
+                         "strokeColor":  "#adb5bd",
+                         "backgroundColor":  "#f8f9fa",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  2,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  {
+                                           "type":  3
+                                       },
+                         "seed":  65299,
+                         "version":  1,
+                         "versionNonce":  985357,
+                         "isDeleted":  false,
+                         "boundElements":  [
+                                               {
+                                                   "id":  "ref_col_4_txt",
+                                                   "type":  "text"
+                                               }
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false
+                     },
+                     {
+                         "id":  "ref_col_4_txt",
+                         "type":  "text",
+                         "x":  2584,
+                         "y":  1284,
+                         "width":  922,
+                         "height":  392,
+                         "angle":  0,
+                         "strokeColor":  "#adb5bd",
+                         "backgroundColor":  "transparent",
+                         "fillStyle":  "solid",
+                         "strokeWidth":  1,
+                         "strokeStyle":  "solid",
+                         "roughness":  0,
+                         "opacity":  100,
+                         "groupIds":  [
+
+                                      ],
+                         "frameId":  null,
+                         "roundness":  null,
+                         "seed":  78878,
+                         "version":  1,
+                         "versionNonce":  463737,
+                         "isDeleted":  false,
+                         "boundElements":  [
+
+                                           ],
+                         "updated":  1793694000000,
+                         "link":  null,
+                         "locked":  false,
+                         "text":  "SECTION 4: KEY PRODUCTION CHALLENGES \u0026 SOLUTIONS\n\nChallenge 1: Composite Struct Array Ingestion\n* Problem: ADF Copy throws DataTypeNotSupported on PostgreSQL struct arrays.\n* Solution: to_json(tier_pricing_rules) in extraction SQL; Silver unrolls via from_json() \u0026 explode().\n\nChallenge 2: Key Vault Data Plane RBAC Separation\n* Problem: Contributor SPN gets 403 ForbiddenByRbac setting secrets.\n* Solution: Assign \u0027Key Vault Secrets Officer\u0027 to CI/CD SPN; \u0027Key Vault Secrets User\u0027 to ADF SAMI.\n\nChallenge 3: Unbounded Upper Tiers in Ratecards\n* Problem: Final discount tier has null max_usage, breaking BETWEEN joins.\n* Solution: Standardize sentinel UNBOUNDED_TIER_MAX = 999999999999.0; coalesce in Silver explosion.\n\nChallenge 4: Unity Catalog External Locations vs DBFS\n* Problem: [DBFS_DISABLED] blocks /mnt/ mounts; jobs fail without READ/WRITE on External Location.\n* Solution: Delegate access via Access Connector Managed Identity; GRANT READ/WRITE FILES ON EXTERNAL LOCATION.",
+                         "fontSize":  12,
+                         "fontFamily":  3,
+                         "textAlign":  "left",
+                         "verticalAlign":  "top",
+                         "baseline":  14,
+                         "containerId":  "ref_col_4",
+                         "originalText":  "SECTION 4: KEY PRODUCTION CHALLENGES \u0026 SOLUTIONS\n\nChallenge 1: Composite Struct Array Ingestion\n* Problem: ADF Copy throws DataTypeNotSupported on PostgreSQL struct arrays.\n* Solution: to_json(tier_pricing_rules) in extraction SQL; Silver unrolls via from_json() \u0026 explode().\n\nChallenge 2: Key Vault Data Plane RBAC Separation\n* Problem: Contributor SPN gets 403 ForbiddenByRbac setting secrets.\n* Solution: Assign \u0027Key Vault Secrets Officer\u0027 to CI/CD SPN; \u0027Key Vault Secrets User\u0027 to ADF SAMI.\n\nChallenge 3: Unbounded Upper Tiers in Ratecards\n* Problem: Final discount tier has null max_usage, breaking BETWEEN joins.\n* Solution: Standardize sentinel UNBOUNDED_TIER_MAX = 999999999999.0; coalesce in Silver explosion.\n\nChallenge 4: Unity Catalog External Locations vs DBFS\n* Problem: [DBFS_DISABLED] blocks /mnt/ mounts; jobs fail without READ/WRITE on External Location.\n* Solution: Delegate access via Access Connector Managed Identity; GRANT READ/WRITE FILES ON EXTERNAL LOCATION.",
+                         "lineHeight":  1.25
+                     }
+                 ],
+    "appState":  {
+                     "gridSize":  20,
+                     "gridStep":  5,
+                     "gridModeEnabled":  false,
+                     "viewBackgroundColor":  "#ffffff"
+                 },
+    "files":  {
+
+              }
+}
