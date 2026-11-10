@@ -6,9 +6,11 @@
 # MAGIC **Layer:** Gold (Dimensional Serving / Catalog Tables)  
 # MAGIC **Target:** `${catalog_name}.gold.dim_customer`, `${catalog_name}.gold.dim_part`
 # MAGIC
-# MAGIC Creates and seeds the pre-existing enterprise conformed dimension tables in the Databricks Metastore:
-# MAGIC - `dim_customer` (`customer_key` [SK], `customer_id` [BK], customer_name, country_code, industry_segment, is_active)
-# MAGIC - `dim_part` (`part_key` [SK], `part_number` [BK], product_name, product_family, unit_of_measure, is_active)
+# MAGIC Seeds the enterprise conformed dimension tables created by `catalog_objects/tables/02_gold_tables.sql`:
+# MAGIC - `dim_customer` (`customer_key` [SK], `customer_id` [BK], customer_name, customer_tier, billing_currency)
+# MAGIC - `dim_part` (`part_key` [SK], `part_number` [BK], product_name, uom, service_category)
+# MAGIC
+# MAGIC Uses idempotent Delta MERGE statements to populate or update reference dimension records without dropping table DDL or metadata.
 
 # COMMAND ----------
 
@@ -20,13 +22,13 @@ except Exception:
 
 print(f"Seeding Conformed Dimensions into Catalog: {catalog_name}.gold")
 
-# Ensure gold schema exists
-spark.sql(f"CREATE SCHEMA IF NOT EXISTS {catalog_name}.gold")
+target_dim_cust = f"{catalog_name}.gold.dim_customer"
+target_dim_part = f"{catalog_name}.gold.dim_part"
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ### 1. Register & Seed `dim_customer` (Catalog Table)
+# MAGIC ### 1. Seed `dim_customer` (Idempotent Delta Merge)
 
 # COMMAND ----------
 
@@ -44,15 +46,21 @@ customers_data = [
 
 cust_columns = ["customer_key", "customer_id", "customer_name", "customer_tier", "billing_currency"]
 df_cust = spark.createDataFrame(customers_data, cust_columns)
+df_cust.createOrReplaceTempView("vw_seed_customers")
 
-target_dim_cust = f"{catalog_name}.gold.dim_customer"
-df_cust.write.format("delta").mode("overwrite").saveAsTable(target_dim_cust)
-print(f"Registered and populated catalog table: {target_dim_cust}")
+spark.sql(f"""
+MERGE INTO {target_dim_cust} t
+USING vw_seed_customers s
+ON t.customer_key = s.customer_key
+WHEN MATCHED THEN UPDATE SET *
+WHEN NOT MATCHED THEN INSERT *
+""")
+print(f"Successfully seeded/merged records into: {target_dim_cust}")
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ### 2. Register & Seed `dim_part` (Catalog Table)
+# MAGIC ### 2. Seed `dim_part` (Idempotent Delta Merge)
 
 # COMMAND ----------
 
@@ -70,13 +78,20 @@ parts_data = [
 
 parts_columns = ["part_key", "part_number", "product_name", "uom", "service_category"]
 df_parts = spark.createDataFrame(parts_data, parts_columns)
+df_parts.createOrReplaceTempView("vw_seed_parts")
 
-target_dim_part = f"{catalog_name}.gold.dim_part"
-df_parts.write.format("delta").mode("overwrite").saveAsTable(target_dim_part)
-print(f"Registered and populated catalog table: {target_dim_part}")
+spark.sql(f"""
+MERGE INTO {target_dim_part} t
+USING vw_seed_parts s
+ON t.part_key = s.part_key
+WHEN MATCHED THEN UPDATE SET *
+WHEN NOT MATCHED THEN INSERT *
+""")
+print(f"Successfully seeded/merged records into: {target_dim_part}")
 
 # COMMAND ----------
 
-# Verification
-display(spark.sql(f"SELECT * FROM {target_dim_cust} ORDER BY customer_key"))
-display(spark.sql(f"SELECT * FROM {target_dim_part} ORDER BY part_key"))
+# MAGIC %sql
+# MAGIC -- Verification Queries
+# MAGIC SELECT * FROM ${catalog_name}.gold.dim_customer ORDER BY customer_key;
+# MAGIC SELECT * FROM ${catalog_name}.gold.dim_part ORDER BY part_key;
