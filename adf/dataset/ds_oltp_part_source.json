@@ -1,0 +1,18 @@
+{
+	"name": "ds_oltp_part_source",
+	"properties": {
+		"description": "PostgreSQL V2 source dataset pointing to Neon master_data.products",
+		"linkedServiceName": {
+			"referenceName": "ls_oltp_database",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "PostgreSqlV2Table",
+		"schema": [],
+		"typeProperties": {
+			"schema": "master_data",
+			"table": "products"
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

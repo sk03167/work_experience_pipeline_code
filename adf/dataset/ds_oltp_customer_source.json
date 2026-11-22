@@ -1,0 +1,18 @@
+{
+	"name": "ds_oltp_customer_source",
+	"properties": {
+		"description": "PostgreSQL V2 source dataset pointing to Neon master_data.customers",
+		"linkedServiceName": {
+			"referenceName": "ls_oltp_database",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "PostgreSqlV2Table",
+		"schema": [],
+		"typeProperties": {
+			"schema": "master_data",
+			"table": "customers"
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

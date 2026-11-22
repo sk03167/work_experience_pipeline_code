@@ -7,24 +7,27 @@
 -- 1. Conformed Dimension: Customer
 CREATE TABLE IF NOT EXISTS ${catalog_name}.gold.dim_customer (
     customer_key INT NOT NULL COMMENT 'Surrogate dimensional primary key (-1 represents Unknown)',
-    customer_id STRING NOT NULL COMMENT 'Business natural key',
+    customer_id STRING NOT NULL COMMENT 'Business natural key from master_data.customers',
     customer_name STRING COMMENT 'Full customer organization name',
-    customer_tier STRING COMMENT 'Enterprise / Mid-Market / Standard tier',
-    billing_currency STRING COMMENT 'ISO currency code (USD, EUR, etc.)'
+    country_code STRING COMMENT 'ISO 3166-1 alpha-3 country code',
+    industry_segment STRING COMMENT 'Customer industry vertical segment',
+    gold_updated_at TIMESTAMP COMMENT 'Gold dimension last merge timestamp'
 )
 USING DELTA
-COMMENT 'Gold Layer: Conformed Customer dimension for cross-domain analytics';
+COMMENT 'Gold Layer: Conformed Customer dimension sourced from Neon master_data.customers';
 
 -- 2. Conformed Dimension: Product Part
 CREATE TABLE IF NOT EXISTS ${catalog_name}.gold.dim_part (
     part_key INT NOT NULL COMMENT 'Surrogate dimensional primary key (-1 represents Unknown)',
-    part_number STRING NOT NULL COMMENT 'Oracle ERP part number',
+    part_number STRING NOT NULL COMMENT 'ERP part number from master_data.products',
     product_name STRING COMMENT 'Commercial product name',
-    uom STRING COMMENT 'Unit of measure (GB-Month, API-Calls, Seats)',
-    service_category STRING COMMENT 'Cloud Compute / Storage / Database service category'
+    product_family STRING COMMENT 'Cloud Compute / Storage / Database product family',
+    unit_of_measure STRING COMMENT 'Unit of measure (GB-Month, OCPU-Hour, Requests-Million)',
+    is_active BOOLEAN COMMENT 'Active catalog status indicator',
+    gold_updated_at TIMESTAMP COMMENT 'Gold dimension last merge timestamp'
 )
 USING DELTA
-COMMENT 'Gold Layer: Conformed Product/Part dimension for rating and billing';
+COMMENT 'Gold Layer: Conformed Product/Part dimension sourced from Neon master_data.products';
 
 -- 3. Dimension: Pricing Rule (Header)
 CREATE TABLE IF NOT EXISTS ${catalog_name}.gold.dim_pricing_rule (

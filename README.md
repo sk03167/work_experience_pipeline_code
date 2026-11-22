@@ -5,35 +5,40 @@
 ```mermaid
 flowchart TD
     subgraph OLTP_Source ["OLTP Database Tier (Neon / PostgreSQL)"]
-        OLTP[("Subscription Ratecard OLTP\n(Customers, Products, Subscriptions,\nRatecard Rules with Struct Tiers)")]
+        CustOLTP[("master_data.customers")]
+        PartOLTP[("master_data.products")]
+        RateOLTP[("billing_oltp.subscription_ratecard_rules\n(Nested Struct Tiers)")]
     end
 
     subgraph Azure_Network ["Microsoft Azure Data Platform"]
-        ADF["Azure Data Factory\n(Orchestration Engine)"]
-        ADLS_Bronze[("ADLS Gen2 Bronze\n(Raw Staged Delta)")]
-        ADB["Azure Databricks\n(PySpark Compute Engine)"]
-        ADLS_Silver[("ADLS Gen2 Silver\n(Exploded Tiers & Cleansed)")]
-        ADLS_Gold[("ADLS Gen2 Gold\n(Star Schema / Conformed Dims)")]
+        ADF_Cust["ADF: pl_customer_dimension_orchestrator\n(PostgreSqlV2 Copy & Orchestration)"]
+        ADF_Part["ADF: pl_part_dimension_orchestrator\n(PostgreSqlV2 Copy & Orchestration)"]
+        ADF_Rate["ADF: pl_ratecard_master_orchestrator\n(PostgreSqlV2 Copy & Orchestration)"]
 
-        OLTP -->|"ADF Copy Activity (JDBC / TLS)"| ADLS_Bronze
-        ADF -->|"Triggers Copy"| ADLS_Bronze
-        ADF -->|"Triggers Pipeline Run"| ADB
+        ADLS_Bronze[("ADLS Gen2 Bronze\n(customers, products,\nsubscription_ratecard_rules)")]
+        ADLS_Silver[("Unity Catalog Silver\n(silver_customers, silver_products,\nsilver_ratecard_rules, silver_ratecard_tier_rules)")]
+        ADLS_Gold[("Unity Catalog Gold\n(dim_customer, dim_part,\ndim_pricing_rule, dim_ratecard_tiers)")]
 
-        ADB -->|"Read Raw Structs"| ADLS_Bronze
-        ADB -->|"Explode Tiers & SCD2"| ADLS_Silver
-        ADB -->|"Conformed SK Lookups\n(dim_customer, dim_part)"| ADLS_Gold
+        CustOLTP --> ADF_Cust --> ADLS_Bronze
+        PartOLTP --> ADF_Part --> ADLS_Bronze
+        RateOLTP --> ADF_Rate --> ADLS_Bronze
+
+        ADLS_Bronze -->|"Delta MERGE & Orphan Cleanup"| ADLS_Silver
+        ADLS_Silver -->|"Conformed SK Lookups & Star Schema MERGE"| ADLS_Gold
     end
 ```
 
-## 2. Key Engineering Challenges Solved
+## 2. Key Architectural Components
 
-### A. High-Fidelity Struct Unnesting & Tier Explosion
-* **Problem**: In OLTP, pricing tiers are stored as nested arrays of structs (`rate_tier_struct[]`). Directly querying nested arrays in analytical and BI tools (PowerBI, Tableau) degrades performance.
-* **Solution**: The Silver layer extracts the rules header and explodes nested tier structs into discrete interval records with surrogate hashing (`SHA-256`), cleanly handling open-ended tiers (`max_usage = 999999999999`).
+### A. 100% Neon PostgreSQL Sourced (Zero Mock Data in Notebooks)
+* **Customer Dimension Pipeline (`pl_customer_dimension_orchestrator`)**: Incrementally extracts `master_data.customers` from Neon DB via the ADF `PostgreSqlV2` connector into Bronze (`customers`), merges into `${catalog}.silver.silver_customers`, and builds `${catalog}.gold.dim_customer` with deterministic surrogate keys (`1001+`) and `-1 (UNKNOWN)` sentinel handling.
+* **Part / Product Dimension Pipeline (`pl_part_dimension_orchestrator`)**: Incrementally extracts `master_data.products` from Neon DB via the ADF `PostgreSqlV2` connector into Bronze (`products`), merges into `${catalog}.silver.silver_products`, and builds `${catalog}.gold.dim_part` with deterministic surrogate keys (`2001+`) and `-1 (UNKNOWN)` sentinel handling.
+* **Ratecard Master Pipeline (`pl_ratecard_master_orchestrator`)**: Incrementally extracts `billing_oltp.subscription_ratecard_rules` with `to_json(tier_pricing_rules)` serialization into Bronze (`subscription_ratecard_rules`), executes Silver tier explosion & orphan cleanup, and performs Gold Star Schema lookups against `dim_customer` and `dim_part`.
 
-### B. Conformed Dimensional Modeling
-* **Problem**: OLTP stores natural business keys (`customer_id`, `part_number`).
-* **Solution**: The Gold transformation performs high-performance lookups against pre-existing enterprise conformed dimensions (`dim_customer`, `dim_part`) to assign integer surrogate keys (`customer_key`, `part_key`), mapping missing or late-arriving records to `-1 (UNKNOWN)`.
+### B. Silver Delta MERGE & Orphaned Row Handling
+* **Problem**: When an existing ratecard rule in OLTP is mutated and its number of pricing tiers decreases (e.g., from 4 tiers to 2 tiers), a standard upsert on `tier_rule_id` (`SHA-256(pricing_rule_id || tier_number)`) updates tiers 1 and 2 but leaves old tiers 3 and 4 behind as orphaned rows.
+* **Solution**: `02_silver_transform.py` deduplicates incoming Bronze records by `pricing_rule_id` (`ORDER BY updated_at DESC`), performs idempotent `MERGE INTO` on `silver_ratecard_rules` and `silver_ratecard_tier_rules`, and runs an explicit orphan cleanup `DELETE` removing any tier belonging to an updated rule that is no longer present in the incoming exploded tier set, as well as any referential orphans lacking a parent rule header.
 
-### C. Automated ADF Orchestration
-* **ADF Pipelines**: Configured with parameterization (`watermark_timestamp`, `environment`), invoking Copy Activity to land raw Delta tables into Bronze ADLS Gen2, followed by triggering Databricks notebook execution for Silver/Gold curation.
+### C. Latest ADF V2 Connectors & Parameterized Watermarks
+* **PostgreSQL V2**: Uses `PostgreSqlV2` (`version: "2.0"`), `PostgreSqlV2Table`, and `PostgreSqlV2Source` across all linked services, datasets, and Copy activities.
+* **Parameterized Checkpoint Dataset**: A single parameterized dataset (`ds_adls_checkpoint_watermark` with `p_watermark_file`) manages independent watermarks (`customer_watermark.json`, `part_watermark.json`, `ratecard_watermark.json`) synchronized with `${catalog}.control.pipeline_watermark_control`.

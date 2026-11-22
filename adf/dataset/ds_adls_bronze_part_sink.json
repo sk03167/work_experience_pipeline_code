@@ -1,0 +1,22 @@
+{
+	"name": "ds_adls_bronze_part_sink",
+	"properties": {
+		"description": "ADLS Gen2 Bronze landing zone for master_data.products in Parquet staging format",
+		"linkedServiceName": {
+			"referenceName": "ls_adls_gen2_lakehouse",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "Parquet",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"folderPath": "products",
+				"fileSystem": "bronze"
+			},
+			"compressionCodec": "snappy"
+		},
+		"schema": []
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

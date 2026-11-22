@@ -1,11 +1,13 @@
 """
 Unit Tests for Ratecard PySpark Transformations
-Tests struct unnesting, tier explosion, boundary validation, and conformed dimension lookups.
+Tests struct unnesting, tier explosion, boundary validation, Silver MERGE with orphaned row cleanup,
+and conformed dimension surrogate key assignment & lookups.
 """
 
 import pytest
-from datetime import date
+from datetime import date, datetime
 from pyspark.sql import SparkSession
+from pyspark.sql.window import Window
 from pyspark.sql.types import (
     StructType, StructField, StringType, DateType, DecimalType,
     IntegerType, BooleanType, ArrayType, TimestampType
@@ -63,7 +65,6 @@ def test_tier_explosion_and_surrogate_key_generation(spark):
 
     df_raw = spark.createDataFrame(test_data, schema)
 
-    # Explode
     df_exploded = df_raw.select(
         F.col("pricing_rule_id"),
         F.explode(F.col("tier_pricing_rules")).alias("tier")
@@ -85,23 +86,102 @@ def test_tier_explosion_and_surrogate_key_generation(spark):
     assert rows[0]["tier_rule_id"] != rows[1]["tier_rule_id"]
 
 
+def test_silver_merge_and_orphaned_tier_row_cleanup(spark):
+    """
+    Asserts that when a pricing rule is mutated from 3 tiers down to 2 tiers,
+    Silver tier merge + orphan handling updates tiers 1 & 2, removes orphaned tier 3
+    for the updated rule, and leaves untouched rules intact.
+    """
+    # Existing Silver tiers: RULE_1 has 3 tiers, RULE_2 has 2 tiers
+    existing_tiers = [
+        ("RULE_1", 1, 0.0, 500.0, 0.10),
+        ("RULE_1", 2, 500.0001, 2000.0, 0.08),
+        ("RULE_1", 3, 2000.0001, 999999999999.0, 0.05),
+        ("RULE_2", 1, 0.0, 1000.0, 0.20),
+        ("RULE_2", 2, 1000.0001, 999999999999.0, 0.15),
+    ]
+    df_existing = (
+        spark.createDataFrame(existing_tiers, ["pricing_rule_id", "tier_number", "min_usage", "max_usage", "unit_price"])
+        .withColumn("tier_rule_id", F.sha2(F.concat_ws("||", F.col("pricing_rule_id"), F.col("tier_number")), 256))
+    )
+    df_existing.createOrReplaceTempView("vw_existing_silver_tiers")
+
+    # Incoming incremental batch only updates RULE_1, shrinking it from 3 tiers to 2 tiers
+    df_incoming_rules = spark.createDataFrame([("RULE_1",)], ["pricing_rule_id"])
+    df_incoming_rules.createOrReplaceTempView("vw_silver_rules_staged")
+
+    incoming_tiers = [
+        ("RULE_1", 1, 0.0, 1000.0, 0.09),
+        ("RULE_1", 2, 1000.0001, 999999999999.0, 0.06),
+    ]
+    df_incoming_tiers = (
+        spark.createDataFrame(incoming_tiers, ["pricing_rule_id", "tier_number", "min_usage", "max_usage", "unit_price"])
+        .withColumn("tier_rule_id", F.sha2(F.concat_ws("||", F.col("pricing_rule_id"), F.col("tier_number")), 256))
+    )
+    df_incoming_tiers.createOrReplaceTempView("vw_silver_tiers_staged")
+
+    # Active valid rules in Silver headers
+    df_all_rules = spark.createDataFrame([("RULE_1",), ("RULE_2",)], ["pricing_rule_id"])
+    df_all_rules.createOrReplaceTempView("vw_all_silver_rules")
+
+    # Simulate MERGE + Orphaned Row Deletion
+    df_merged_and_cleaned = spark.sql("""
+    WITH upserted AS (
+        SELECT
+            COALESCE(s.tier_rule_id, t.tier_rule_id) AS tier_rule_id,
+            COALESCE(s.pricing_rule_id, t.pricing_rule_id) AS pricing_rule_id,
+            COALESCE(s.tier_number, t.tier_number) AS tier_number,
+            COALESCE(s.min_usage, t.min_usage) AS min_usage,
+            COALESCE(s.max_usage, t.max_usage) AS max_usage,
+            COALESCE(s.unit_price, t.unit_price) AS unit_price
+        FROM vw_existing_silver_tiers t
+        FULL OUTER JOIN vw_silver_tiers_staged s
+          ON t.tier_rule_id = s.tier_rule_id
+    )
+    SELECT *
+    FROM upserted t
+    WHERE NOT (
+        EXISTS (
+            SELECT 1 FROM vw_silver_rules_staged r
+            WHERE r.pricing_rule_id = t.pricing_rule_id
+        )
+        AND NOT EXISTS (
+            SELECT 1 FROM vw_silver_tiers_staged s
+            WHERE s.pricing_rule_id = t.pricing_rule_id
+              AND s.tier_rule_id = t.tier_rule_id
+        )
+    )
+    AND EXISTS (
+        SELECT 1 FROM vw_all_silver_rules h
+        WHERE h.pricing_rule_id = t.pricing_rule_id
+    )
+    ORDER BY pricing_rule_id, tier_number
+    """)
+
+    result = df_merged_and_cleaned.collect()
+    rule1_tiers = [r for r in result if r["pricing_rule_id"] == "RULE_1"]
+    rule2_tiers = [r for r in result if r["pricing_rule_id"] == "RULE_2"]
+
+    assert len(rule1_tiers) == 2
+    assert [r["tier_number"] for r in rule1_tiers] == [1, 2]
+    assert float(rule1_tiers[0]["unit_price"]) == 0.09
+    assert len(rule2_tiers) == 2
+
+
 def test_conformed_dimension_lookup_with_unknown_fallback(spark):
     """
     Asserts that customer_key and part_key resolve correctly,
     and missing/unmapped foreign keys fallback to -1 (UNKNOWN).
     """
-    # Rules
     rules_data = [
         ("RULE_KNOWN", "CUST_MATCH", "PART_MATCH"),
         ("RULE_UNKNOWN", "CUST_MISSING", "PART_MISSING")
     ]
     df_rules = spark.createDataFrame(rules_data, ["pricing_rule_id", "customer_id", "part_number"])
 
-    # Conformed Dims
     df_cust = spark.createDataFrame([(100, "CUST_MATCH")], ["customer_key", "customer_id"])
     df_part = spark.createDataFrame([(200, "PART_MATCH")], ["part_key", "part_number"])
 
-    # Join with fallback
     df_joined = df_rules.join(df_cust, on="customer_id", how="left").fillna({"customer_key": -1})
     df_joined = df_joined.join(df_part, on="part_number", how="left").fillna({"part_key": -1})
 
@@ -109,4 +189,3 @@ def test_conformed_dimension_lookup_with_unknown_fallback(spark):
 
     assert res["RULE_KNOWN"] == (100, 200)
     assert res["RULE_UNKNOWN"] == (-1, -1)
-

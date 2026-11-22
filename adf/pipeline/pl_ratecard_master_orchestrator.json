@@ -1,7 +1,7 @@
 {
 	"name": "pl_ratecard_master_orchestrator",
 	"properties": {
-		"description": "Master Pipeline orchestrating ADLS Checkpoint Watermark Lookup, OLTP delta extraction, ADLS Bronze staging, and Databricks Silver/Gold execution with 3-level catalog namespaces",
+		"description": "Master Ratecard Pipeline orchestrating ADLS Checkpoint Watermark Lookup, Neon PostgreSQL V2 delta extraction to Bronze, Databricks Silver MERGE with orphaned tier cleanup, and Gold Star Schema load",
 		"activities": [
 			{
 				"name": "act_get_watermark",
@@ -30,14 +30,17 @@
 					},
 					"dataset": {
 						"referenceName": "ds_adls_checkpoint_watermark",
-						"type": "DatasetReference"
+						"type": "DatasetReference",
+						"parameters": {
+							"p_watermark_file": "ratecard_watermark.json"
+						}
 					},
 					"firstRowOnly": true
 				}
 			},
 			{
 				"name": "act_copy_oltp_ratecard_to_bronze",
-				"description": "Reads delta changes from OLTP using persistent watermark and writes directly to ADLS Gen2 Bronze parquet staging",
+				"description": "Reads delta changes from Neon OLTP using PostgreSQL V2 connector and persistent watermark, writing directly to ADLS Gen2 Bronze Parquet staging",
 				"type": "Copy",
 				"dependsOn": [
 					{
@@ -48,7 +51,8 @@
 					}
 				],
 				"policy": {
-					"retry": 0,
+					"timeout": "0.12:00:00",
+					"retry": 1,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
 					"secureInput": false
@@ -56,16 +60,20 @@
 				"userProperties": [],
 				"typeProperties": {
 					"source": {
-						"type": "PostgreSqlSource",
+						"type": "PostgreSqlV2Source",
 						"query": {
 							"value": "SELECT pricing_rule_id, customer_id, part_number, subscription_id, subscription_line_id, date_start, date_end, to_json(tier_pricing_rules) AS tier_pricing_rules, created_at, updated_at FROM billing_oltp.subscription_ratecard_rules WHERE updated_at > '@{coalesce(activity('act_get_watermark').output.firstRow.last_watermark, pipeline().parameters.p_watermark_timestamp)}'",
 							"type": "Expression"
-						}
+						},
+						"partitionOption": "None"
 					},
 					"sink": {
 						"type": "ParquetSink",
 						"storeSettings": {
 							"type": "AzureBlobFSWriteSettings"
+						},
+						"formatSettings": {
+							"type": "ParquetWriteSettings"
 						}
 					},
 					"enableStaging": false
@@ -85,7 +93,7 @@
 			},
 			{
 				"name": "act_silver_transform",
-				"description": "Parses nested struct arrays, explodes tiers, calculates SHA-256 surrogate hashes, and persists to {catalog}.silver",
+				"description": "Parses nested struct arrays, explodes tiers, calculates SHA-256 surrogate hashes, performs Delta MERGE, and cleans up orphaned rows in {catalog}.silver",
 				"type": "DatabricksNotebook",
 				"dependsOn": [
 					{
@@ -96,7 +104,8 @@
 					}
 				],
 				"policy": {
-					"retry": 0,
+					"timeout": "0.12:00:00",
+					"retry": 1,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
 					"secureInput": false
@@ -129,7 +138,7 @@
 			},
 			{
 				"name": "act_gold_star_schema_load",
-				"description": "Performs conformed dimension surrogate key lookups (-1 unknown fallback), builds Gold Star Schema, and commits ACID Delta watermark",
+				"description": "Performs conformed dimension surrogate key lookups (-1 unknown fallback), merges Gold Star Schema tables, prunes orphaned tiers, and commits ACID Delta watermark",
 				"type": "DatabricksNotebook",
 				"dependsOn": [
 					{
@@ -140,7 +149,8 @@
 					}
 				],
 				"policy": {
-					"retry": 0,
+					"timeout": "0.12:00:00",
+					"retry": 1,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
 					"secureInput": false
@@ -159,6 +169,14 @@
 						},
 						"catalog_name": {
 							"value": "@pipeline().parameters.p_catalog_name",
+							"type": "Expression"
+						},
+						"pipeline_run_id": {
+							"value": "@pipeline().RunId",
+							"type": "Expression"
+						},
+						"watermark_start": {
+							"value": "@{coalesce(activity('act_get_watermark').output.firstRow.last_watermark, pipeline().parameters.p_watermark_timestamp)}",
 							"type": "Expression"
 						}
 					}
@@ -187,5 +205,6 @@
 			}
 		},
 		"annotations": []
-	}
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
 }

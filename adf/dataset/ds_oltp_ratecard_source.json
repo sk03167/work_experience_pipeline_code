@@ -1,17 +1,18 @@
 {
-    "name": "ds_oltp_ratecard_source",
-    "properties": {
-        "description": "Source dataset pointing to Neon Postgres billing_oltp schema via Key Vault credentials",
-        "linkedServiceName": {
-            "referenceName": "ls_oltp_database",
-            "type": "LinkedServiceReference"
-        },
-        "type": "PostgreSqlTable",
-        "schema": [],
-        "typeProperties": {
-            "schema": "billing_oltp",
-            "table": "subscription_ratecard_rules"
-        }
-    }
+	"name": "ds_oltp_ratecard_source",
+	"properties": {
+		"description": "PostgreSQL V2 source dataset pointing to Neon billing_oltp.subscription_ratecard_rules",
+		"linkedServiceName": {
+			"referenceName": "ls_oltp_database",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "PostgreSqlV2Table",
+		"schema": [],
+		"typeProperties": {
+			"schema": "billing_oltp",
+			"table": "subscription_ratecard_rules"
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
 }
-

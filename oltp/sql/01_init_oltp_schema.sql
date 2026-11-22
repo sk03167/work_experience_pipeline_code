@@ -26,7 +26,8 @@ CREATE TABLE master_data.customers (
     customer_name VARCHAR(128) NOT NULL,
     country_code VARCHAR(3) NOT NULL,
     industry_segment VARCHAR(64) NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Master Products / Parts Catalog
@@ -36,8 +37,12 @@ CREATE TABLE master_data.products (
     product_family VARCHAR(64) NOT NULL,
     unit_of_measure VARCHAR(32) NOT NULL, -- e.g. OCPU-Hour, GB-Month, Requests-Million
     is_active BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX idx_customers_updated_at ON master_data.customers(updated_at);
+CREATE INDEX idx_products_updated_at ON master_data.products(updated_at);
 
 -- ------------------------------------------------------------------------------
 -- 2. Schema: billing_oltp

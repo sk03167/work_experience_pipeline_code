@@ -1,22 +1,31 @@
 {
 	"name": "ds_adls_checkpoint_watermark",
 	"properties": {
-		"description": "ADLS Gen2 Checkpoints container pointing to ratecard_watermark.json for pipeline watermark lookup",
+		"description": "ADLS Gen2 Checkpoints container pointing to parameterized watermark JSON file for pipeline watermark lookup",
 		"linkedServiceName": {
 			"referenceName": "ls_adls_gen2_lakehouse",
 			"type": "LinkedServiceReference"
 		},
+		"parameters": {
+			"p_watermark_file": {
+				"type": "string",
+				"defaultValue": "ratecard_watermark.json"
+			}
+		},
+		"annotations": [],
 		"type": "Json",
 		"typeProperties": {
 			"location": {
 				"type": "AzureBlobFSLocation",
-				"fileSystem": "checkpoints",
+				"fileName": {
+					"value": "@dataset().p_watermark_file",
+					"type": "Expression"
+				},
 				"folderPath": "watermarks",
-				"fileName": "ratecard_watermark.json"
+				"fileSystem": "checkpoints"
 			}
 		},
 		"schema": {}
 	},
 	"type": "Microsoft.DataFactory/factories/datasets"
 }
-

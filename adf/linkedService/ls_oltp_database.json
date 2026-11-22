@@ -1,7 +1,8 @@
 {
 	"name": "ls_oltp_database",
 	"properties": {
-		"description": "Secure connection to Neon PostgreSQL billing_oltp database using Azure Key Vault",
+		"description": "Secure V2 connection to Neon PostgreSQL database (master_data & billing_oltp) using Azure Key Vault",
+		"version": "2.0",
 		"parameters": {
 			"DB_SERVER": {
 				"type": "string",
@@ -17,9 +18,14 @@
 			}
 		},
 		"annotations": [],
-		"type": "PostgreSql",
+		"type": "PostgreSqlV2",
 		"typeProperties": {
-			"connectionString": "Host=@{linkedService().DB_SERVER};Port=5432;Database=@{linkedService().DB_NAME};UID=@{linkedService().DB_USER};EncryptionMethod=0",
+			"server": "@{linkedService().DB_SERVER}",
+			"port": 5432,
+			"database": "@{linkedService().DB_NAME}",
+			"username": "@{linkedService().DB_USER}",
+			"sslMode": 2,
+			"authenticationType": "Basic",
 			"password": {
 				"type": "AzureKeyVaultSecret",
 				"store": {
@@ -27,9 +33,7 @@
 					"type": "LinkedServiceReference"
 				},
 				"secretName": "oltp-db-password"
-			},
-			"port": 5432,
-			"sslMode": 1
+			}
 		}
 	},
 	"type": "Microsoft.DataFactory/factories/linkedservices"

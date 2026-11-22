@@ -32,3 +32,30 @@ CREATE TABLE IF NOT EXISTS ${catalog_name}.silver.silver_ratecard_tier_rules (
 )
 USING DELTA
 COMMENT 'Silver Layer: Exploded and normalized volume pricing tier rules';
+
+-- 3. Cleansed Master Customers Table
+CREATE TABLE IF NOT EXISTS ${catalog_name}.silver.silver_customers (
+    customer_id STRING NOT NULL COMMENT 'Natural primary key from OLTP master_data.customers',
+    customer_name STRING NOT NULL COMMENT 'Full customer organization name',
+    country_code STRING NOT NULL COMMENT 'ISO 3166-1 alpha-3 country code',
+    industry_segment STRING NOT NULL COMMENT 'Customer industry vertical segment',
+    created_at TIMESTAMP COMMENT 'Source OLTP record creation timestamp',
+    updated_at TIMESTAMP COMMENT 'Source OLTP last update timestamp for watermark tracking',
+    silver_processed_at TIMESTAMP COMMENT 'Databricks Silver ingestion timestamp'
+)
+USING DELTA
+COMMENT 'Silver Layer: Cleansed and deduplicated master customers from Neon OLTP';
+
+-- 4. Cleansed Master Products / Parts Table
+CREATE TABLE IF NOT EXISTS ${catalog_name}.silver.silver_products (
+    part_number STRING NOT NULL COMMENT 'Natural primary key from OLTP master_data.products',
+    product_name STRING NOT NULL COMMENT 'Commercial product name',
+    product_family STRING NOT NULL COMMENT 'Product family / service category',
+    unit_of_measure STRING NOT NULL COMMENT 'Unit of measure (OCPU-Hour, GB-Month, etc.)',
+    is_active BOOLEAN COMMENT 'Flag indicating if part is currently active in catalog',
+    created_at TIMESTAMP COMMENT 'Source OLTP record creation timestamp',
+    updated_at TIMESTAMP COMMENT 'Source OLTP last update timestamp for watermark tracking',
+    silver_processed_at TIMESTAMP COMMENT 'Databricks Silver ingestion timestamp'
+)
+USING DELTA
+COMMENT 'Silver Layer: Cleansed and deduplicated master products and parts from Neon OLTP';

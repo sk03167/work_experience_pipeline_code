@@ -1,0 +1,165 @@
+{
+	"name": "pl_part_dimension_orchestrator",
+	"properties": {
+		"description": "Dedicated Conformed Part/Product Dimension Pipeline: ADLS Watermark Lookup -> Neon PostgreSQL V2 master_data.products extraction to Bronze -> Databricks Silver (silver_products) & Gold (dim_part) Delta MERGE",
+		"activities": [
+			{
+				"name": "act_get_part_watermark",
+				"description": "Reads persistent product/part high-watermark timestamp from ADLS Gen2 checkpoints container",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 1,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "JsonSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": false,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "JsonReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "ds_adls_checkpoint_watermark",
+						"type": "DatasetReference",
+						"parameters": {
+							"p_watermark_file": "part_watermark.json"
+						}
+					},
+					"firstRowOnly": true
+				}
+			},
+			{
+				"name": "act_copy_oltp_part_to_bronze",
+				"description": "Extracts delta product/part records from Neon PostgreSQL master_data.products using V2 connector into ADLS Gen2 Bronze Parquet",
+				"type": "Copy",
+				"dependsOn": [
+					{
+						"activity": "act_get_part_watermark",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 1,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "PostgreSqlV2Source",
+						"query": {
+							"value": "SELECT part_number, product_name, product_family, unit_of_measure, is_active, created_at, COALESCE(updated_at, created_at) AS updated_at FROM master_data.products WHERE COALESCE(updated_at, created_at) > '@{coalesce(activity('act_get_part_watermark').output.firstRow.last_watermark, pipeline().parameters.p_watermark_timestamp)}'",
+							"type": "Expression"
+						},
+						"partitionOption": "None"
+					},
+					"sink": {
+						"type": "ParquetSink",
+						"storeSettings": {
+							"type": "AzureBlobFSWriteSettings"
+						},
+						"formatSettings": {
+							"type": "ParquetWriteSettings"
+						}
+					},
+					"enableStaging": false
+				},
+				"inputs": [
+					{
+						"referenceName": "ds_oltp_part_source",
+						"type": "DatasetReference"
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "ds_adls_bronze_part_sink",
+						"type": "DatasetReference"
+					}
+				]
+			},
+			{
+				"name": "act_part_silver_to_gold",
+				"description": "Merges Bronze products into {catalog}.silver.silver_products and builds {catalog}.gold.dim_part with surrogate keys and -1 UNKNOWN handling",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "act_copy_oltp_part_to_bronze",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 1,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": "/Users/sk03167@gmail.com/work_experience_pipeline_code/databricks/notebooks/01_part_dimension_load",
+					"baseParameters": {
+						"execution_date": {
+							"value": "@utcnow()",
+							"type": "Expression"
+						},
+						"env": {
+							"value": "@pipeline().parameters.p_environment",
+							"type": "Expression"
+						},
+						"catalog_name": {
+							"value": "@pipeline().parameters.p_catalog_name",
+							"type": "Expression"
+						},
+						"pipeline_run_id": {
+							"value": "@pipeline().RunId",
+							"type": "Expression"
+						},
+						"watermark_start": {
+							"value": "@{coalesce(activity('act_get_part_watermark').output.firstRow.last_watermark, pipeline().parameters.p_watermark_timestamp)}",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_azure_databricks",
+					"type": "LinkedServiceReference",
+					"parameters": {
+						"DATABRICKS_URL": "https://adb-7405615524664227.7.azuredatabricks.net"
+					}
+				}
+			}
+		],
+		"parameters": {
+			"p_watermark_timestamp": {
+				"type": "string",
+				"defaultValue": "1970-01-01 00:00:00"
+			},
+			"p_environment": {
+				"type": "string",
+				"defaultValue": "dev"
+			},
+			"p_catalog_name": {
+				"type": "string",
+				"defaultValue": "adb_ratecard_dev_001"
+			}
+		},
+		"annotations": []
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

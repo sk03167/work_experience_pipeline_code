@@ -77,19 +77,25 @@ display(cred.as_dict())
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ### Cell 3: Seed Baseline Watermark File in Checkpoints
+# MAGIC ### Cell 3: Seed Baseline Watermark Files in Checkpoints
 
 # COMMAND ----------
 
-checkpoint_path = "abfss://checkpoints@stlakehousedevsk01.dfs.core.windows.net/watermarks/ratecard_watermark.json"
-initial_watermark_payload = '{"last_watermark": "1970-01-01 00:00:00", "pipeline_name": "pl_ratecard_master_orchestrator"}'
+base_checkpoint_dir = "abfss://checkpoints@stlakehousedevsk01.dfs.core.windows.net/watermarks"
+watermark_seeds = {
+    "ratecard_watermark.json": '{"last_watermark": "1970-01-01 00:00:00", "pipeline_name": "pl_ratecard_master_orchestrator"}',
+    "customer_watermark.json": '{"last_watermark": "1970-01-01 00:00:00", "pipeline_name": "pl_customer_dimension_orchestrator"}',
+    "part_watermark.json": '{"last_watermark": "1970-01-01 00:00:00", "pipeline_name": "pl_part_dimension_orchestrator"}',
+}
 
-try:
-    dbutils.fs.ls(checkpoint_path)
-    print(f"Checkpoint file already exists at: {checkpoint_path}")
-except Exception:
-    dbutils.fs.put(checkpoint_path, initial_watermark_payload, overwrite=True)
-    print(f"Successfully seeded baseline watermark at: {checkpoint_path}")
+for filename, payload in watermark_seeds.items():
+    checkpoint_path = f"{base_checkpoint_dir}/{filename}"
+    try:
+        dbutils.fs.ls(checkpoint_path)
+        print(f"Checkpoint file already exists at: {checkpoint_path}")
+    except Exception:
+        dbutils.fs.put(checkpoint_path, payload, overwrite=True)
+        print(f"Successfully seeded baseline watermark at: {checkpoint_path}")
 
 # COMMAND ----------
 
