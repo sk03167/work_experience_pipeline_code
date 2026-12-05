@@ -22,11 +22,15 @@
 # COMMAND ----------
 
 from pyspark.sql import functions as F
-from pyspark.sql.window import Window
 from pyspark.sql.types import (
-    StructType, StructField, StringType, DecimalType,
-    IntegerType, BooleanType, ArrayType
+    ArrayType,
+    BooleanType,
+    DecimalType,
+    IntegerType,
+    StructField,
+    StructType,
 )
+from pyspark.sql.window import Window
 
 try:
     dbutils.widgets.text("execution_date", "", "Execution Date")

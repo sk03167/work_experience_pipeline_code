@@ -4,15 +4,21 @@ Tests struct unnesting, tier explosion, boundary validation, Silver MERGE with o
 and conformed dimension surrogate key assignment & lookups.
 """
 
+from datetime import date
+
 import pytest
-from datetime import date, datetime
 from pyspark.sql import SparkSession
-from pyspark.sql.window import Window
-from pyspark.sql.types import (
-    StructType, StructField, StringType, DateType, DecimalType,
-    IntegerType, BooleanType, ArrayType, TimestampType
-)
 from pyspark.sql import functions as F
+from pyspark.sql.types import (
+    ArrayType,
+    BooleanType,
+    DateType,
+    DecimalType,
+    IntegerType,
+    StringType,
+    StructField,
+    StructType,
+)
 
 
 @pytest.fixture(scope="session")

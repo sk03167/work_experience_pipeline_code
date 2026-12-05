@@ -163,7 +163,7 @@ def parse_create_table_statement(stmt):
             re.sub(r"--.*$", "", line).strip()
             for line in raw_def.split("\n")
         ]
-        clean_def = " ".join([l for l in clean_lines if l]).strip()
+        clean_def = " ".join([line for line in clean_lines if line]).strip()
         if not clean_def:
             continue
 
@@ -293,7 +293,7 @@ def execute_sql_file(file_path, substitutions, allow_drops=True):
         except Exception as e:
             print(f"  [FAIL] Failed executing: {first_line}")
             print(f"  Error details: {e}")
-            raise e
+            raise
 
     print(f"Completed {filename} ({executed_count} statements executed & reconciled).")
 
@@ -322,9 +322,9 @@ if "spark" in globals():
 
     for stage_title, stage_dir_name in DEPLOYMENT_STAGES:
         stage_path = os.path.join(base_path, stage_dir_name)
-        print(f"\n========================================================")
+        print("\n========================================================")
         print(f"Stage: {stage_title} ({stage_path})")
-        print(f"========================================================")
+        print("========================================================")
 
         if not os.path.exists(stage_path):
             print(f"Directory {stage_dir_name} not found, skipping...")
