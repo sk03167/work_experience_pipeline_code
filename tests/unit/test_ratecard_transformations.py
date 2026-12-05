@@ -5,6 +5,7 @@ and conformed dimension surrogate key assignment & lookups.
 """
 
 from datetime import date
+from decimal import Decimal
 
 import pytest
 from pyspark.sql import SparkSession
@@ -52,8 +53,8 @@ def test_tier_explosion_and_surrogate_key_generation(spark):
             "RULE_1001", "CUST_01", "B91128", "SUB_1", "LINE_1",
             date(2024, 1, 1), date(2024, 12, 31),
             [
-                (1, 0.0, 1000.0, 0.025, 0.030, True),
-                (2, 1000.0001, 999999999999.0, 0.020, 0.020, False)
+                (1, Decimal("0.0000"), Decimal("1000.0000"), Decimal("0.025000"), Decimal("0.030000"), True),
+                (2, Decimal("1000.0001"), Decimal("999999999999.0000"), Decimal("0.020000"), Decimal("0.020000"), False)
             ]
         )
     ]
