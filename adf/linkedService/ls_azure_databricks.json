@@ -5,7 +5,7 @@
 		"parameters": {
 			"DATABRICKS_URL": {
 				"type": "string",
-				"defaultValue": "https://adb-7405615524664227.7.azuredatabricks.net"
+				"defaultValue": "https://adb-7405617400050156.16.azuredatabricks.net"
 			}
 		},
 		"annotations": [],

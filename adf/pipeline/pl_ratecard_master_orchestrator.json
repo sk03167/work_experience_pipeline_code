@@ -132,7 +132,7 @@
 					"referenceName": "ls_azure_databricks",
 					"type": "LinkedServiceReference",
 					"parameters": {
-						"DATABRICKS_URL": "https://adb-7405615524664227.7.azuredatabricks.net"
+						"DATABRICKS_URL": "https://adb-7405617400050156.16.azuredatabricks.net"
 					}
 				}
 			},
@@ -185,7 +185,7 @@
 					"referenceName": "ls_azure_databricks",
 					"type": "LinkedServiceReference",
 					"parameters": {
-						"DATABRICKS_URL": "https://adb-7405615524664227.7.azuredatabricks.net"
+						"DATABRICKS_URL": "https://adb-7405617400050156.16.azuredatabricks.net"
 					}
 				}
 			}
