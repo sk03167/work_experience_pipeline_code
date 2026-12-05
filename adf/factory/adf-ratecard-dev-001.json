@@ -3,13 +3,14 @@
 	"properties": {
 		"trustModeClaimForMi": {
 			"value": "Disabled",
-			"editable": true
+			"editable": true,
+			"isExplicitlySet": false
 		}
 	},
 	"location": "eastus2",
 	"identity": {
 		"type": "SystemAssigned",
-		"principalId": "8d5fc1f3-9104-46c1-8085-7a17dd9469d9",
+		"principalId": "dc81a356-e142-44d7-ab8a-ab3b87fc1a3b",
 		"tenantId": "b85559bf-9077-45ed-92f3-6abc9b58f26e"
 	}
 }
