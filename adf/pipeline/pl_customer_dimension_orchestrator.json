@@ -529,7 +529,7 @@
 			},
 			"p_databricks_url": {
 				"type": "string",
-				"defaultValue": "https://adb-7405617400050156.16.azuredatabricks.net"
+				"defaultValue": "https://adb-7405619655927569.9.azuredatabricks.net"
 			},
 			"p_databricks_job_id": {
 				"type": "string",

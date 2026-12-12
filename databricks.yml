@@ -30,7 +30,7 @@ targets:
     mode: development
     default: true
     workspace:
-      host: https://adb-7405617400050156.16.azuredatabricks.net
+      host: https://adb-7405619655927569.9.azuredatabricks.net
     variables:
       env: dev
       catalog_name: adb_ratecard_dev_001
@@ -41,7 +41,7 @@ targets:
   dev-sp:
     mode: production
     workspace:
-      host: https://adb-7405617400050156.16.azuredatabricks.net
+      host: https://adb-7405619655927569.9.azuredatabricks.net
       root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
     run_as:
       service_principal_name: ${var.runner_sp_application_id}

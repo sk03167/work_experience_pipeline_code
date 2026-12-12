@@ -5,7 +5,7 @@ ratecard_databricks:
       type: databricks
       catalog: "{{ env_var('DBT_CATALOG', 'adb_ratecard_dev_001') }}"
       schema: gold
-      host: "{{ env_var('DATABRICKS_HOST', 'adb-7405617400050156.16.azuredatabricks.net') }}"
+      host: "{{ env_var('DATABRICKS_HOST', 'adb-7405619655927569.9.azuredatabricks.net') }}"
       http_path: "{{ env_var('DATABRICKS_HTTP_PATH', '/sql/1.0/warehouses/placeholder') }}"
       token: "{{ env_var('DATABRICKS_TOKEN', 'placeholder-for-ci-parse') }}"
       threads: 4
@@ -14,7 +14,7 @@ ratecard_databricks:
       type: databricks
       catalog: "{{ env_var('DBT_CATALOG', 'adb_ratecard_dev_001') }}"
       schema: gold
-      host: "{{ env_var('DATABRICKS_HOST', 'adb-7405617400050156.16.azuredatabricks.net') }}"
+      host: "{{ env_var('DATABRICKS_HOST', 'adb-7405619655927569.9.azuredatabricks.net') }}"
       http_path: "{{ env_var('DATABRICKS_HTTP_PATH', '/sql/1.0/warehouses/placeholder') }}"
       auth_type: oauth
       client_id: "{{ env_var('ARM_CLIENT_ID', 'placeholder') }}"

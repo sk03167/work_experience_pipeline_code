@@ -5,7 +5,7 @@
 		"parameters": {
 			"SQL_SERVER_FQDN": {
 				"type": "string",
-				"defaultValue": "sql-ratecard-dev-sk01.database.windows.net"
+				"defaultValue": "sql-ratecard-dev-sk02.database.windows.net"
 			},
 			"SQL_DATABASE_NAME": {
 				"type": "string",
