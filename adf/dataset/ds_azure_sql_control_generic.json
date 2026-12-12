@@ -1,0 +1,14 @@
+{
+	"name": "ds_azure_sql_control_generic",
+	"properties": {
+		"description": "Generic Azure SQL Control Database dataset used by ADF Lookup activities to invoke watermark/audit stored procedures",
+		"linkedServiceName": {
+			"referenceName": "ls_azure_sql_control",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": []
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

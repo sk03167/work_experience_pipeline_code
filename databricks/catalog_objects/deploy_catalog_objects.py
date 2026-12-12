@@ -1,19 +1,16 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # deploy_catalog_objects: Declarative Lakehouse Schema Reconciler & RBAC Runner
+# MAGIC # deploy_catalog_objects: Declarative Silver Layer Schema Reconciler
 # MAGIC
 # MAGIC **Author:** Shivansh Kumar (Senior Data Engineer)  
-# MAGIC **Pattern:** Declarative Infrastructure & Schema as Code (Catalogs -> Schemas -> Tables + Auto Schema Evolution -> Permissions)  
+# MAGIC **Pattern:** Hybrid Governance — Silver Tables as Code (Catalogs/Schemas/Grants in Terraform, Gold/Views in dbt, Control in Azure SQL)  
 # MAGIC
 # MAGIC ### Deployment & Schema Evolution Lifecycle:
-# MAGIC 1. **Catalogs:** `catalog_objects/catalogs/*.sql`
-# MAGIC 2. **Schemas:** `catalog_objects/schemas/*.sql`
-# MAGIC 3. **Tables & Schema Reconciliation:** `catalog_objects/tables/*.sql`
-# MAGIC    - Executes `CREATE TABLE IF NOT EXISTS`.
-# MAGIC    - Diffs desired columns in `.sql` against live Unity Catalog `DESCRIBE TABLE` metadata.
-# MAGIC    - **Auto-Adds** new columns in exact positional order (`FIRST` / `AFTER <col>`).
-# MAGIC    - **Auto-Drops** removed columns by enabling Delta Column Mapping (`'delta.columnMapping.mode' = 'name'`) and running `ALTER TABLE ... DROP COLUMNS`.
-# MAGIC 4. **Permissions:** `catalog_objects/permissions/*.sql`
+# MAGIC - **Silver Tables (`catalog_objects/tables/*.sql`):**
+# MAGIC   - Executes `CREATE TABLE IF NOT EXISTS`.
+# MAGIC   - Diffs desired columns in `.sql` against live Unity Catalog `DESCRIBE TABLE` metadata.
+# MAGIC   - **Auto-Adds** new columns in exact positional order (`FIRST` / `AFTER <col>`).
+# MAGIC   - **Safe by default (`allow_drop_columns=false`):** Never silently drops columns in production unless explicitly enabled.
 
 # COMMAND ----------
 
@@ -28,7 +25,7 @@ import re
 try:
     dbutils.widgets.text("catalog_name", "adb_ratecard_dev_001", "Target Catalog")
     dbutils.widgets.text("env", "dev", "Environment")
-    dbutils.widgets.text("allow_drop_columns", "true", "Drop columns removed from SQL (true/false)")
+    dbutils.widgets.text("allow_drop_columns", "false", "Drop columns removed from SQL (true/false)")
 
     catalog_name = dbutils.widgets.get("catalog_name")
     env = dbutils.widgets.get("env")
@@ -36,7 +33,7 @@ try:
 except Exception:
     catalog_name = "adb_ratecard_dev_001"
     env = "dev"
-    allow_drop_columns = True
+    allow_drop_columns = False
 
 print("=== Starting Declarative Lakehouse Catalog Objects Deployment ===")
 print(f"Environment        : {env}")
@@ -51,21 +48,19 @@ print(f"Allow Drop Columns : {allow_drop_columns}")
 # COMMAND ----------
 
 def find_catalog_objects_root():
-    """Locate catalog_objects root folder reliably in Databricks Workspace or Repos."""
+    """Locate catalog_objects root folder reliably in Databricks Asset Bundles or local repo."""
     possible_roots = [
         os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else None,
         os.getcwd(),
-        "/Workspace/Users/sk03167@gmail.com/work_experience_pipeline_code/databricks/catalog_objects",
-        "/Workspace/Repos/dev/work_experience_pipeline_code/ratecard_pipeline/databricks/catalog_objects",
         os.path.join(os.getcwd(), "ratecard_pipeline", "databricks", "catalog_objects"),
         os.path.join(os.getcwd(), "databricks", "catalog_objects"),
     ]
 
     for root in possible_roots:
-        if root and os.path.exists(os.path.join(root, "catalogs")):
+        if root and os.path.exists(os.path.join(root, "tables")):
             return root
 
-    raise FileNotFoundError("Could not locate 'catalog_objects' directory. Please check workspace path.")
+    raise FileNotFoundError("Could not locate 'catalog_objects/tables' directory. Please check bundle path.")
 
 
 def split_top_level_commas(text):
@@ -314,10 +309,7 @@ if "spark" in globals():
     }
 
     DEPLOYMENT_STAGES = [
-        ("1. Catalogs", "catalogs"),
-        ("2. Schemas", "schemas"),
-        ("3. Tables", "tables"),
-        ("4. Permissions", "permissions"),
+        ("1. Silver Tables", "tables"),
     ]
 
     for stage_title, stage_dir_name in DEPLOYMENT_STAGES:
@@ -353,7 +345,7 @@ if "spark" in globals():
     df_schemas = spark.sql(f"SHOW SCHEMAS IN {catalog_name}")
     display(df_schemas)
 
-    for schema in ["silver", "gold", "control"]:
+    for schema in ["silver"]:
         try:
             print(f"\nTables in {catalog_name}.{schema}:")
             display(spark.sql(f"SHOW TABLES IN {catalog_name}.{schema}"))

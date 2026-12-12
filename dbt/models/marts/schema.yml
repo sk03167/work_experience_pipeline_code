@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: vw_active_ratecards
+    description: "Serving view of currently active ratecards joined with Customer, Part, and Tier dimensions"
+    columns:
+      - name: tier_rule_key
+        tests:
+          - unique
+          - not_null
+      - name: pricing_rule_id
+        tests:
+          - not_null
+
+  - name: vw_customer_pricing_summary
+    description: "Executive reporting view aggregating active pricing rules and unit rate spreads per customer and product family"
+    columns:
+      - name: customer_id
+        tests:
+          - not_null
+      - name: product_family
+        tests:
+          - not_null

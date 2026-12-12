@@ -1,0 +1,33 @@
+ratecard_databricks:
+  target: "{{ env_var('DBT_TARGET', 'dev') }}"
+  outputs:
+    dev:
+      type: databricks
+      catalog: "{{ env_var('DBT_CATALOG', 'adb_ratecard_dev_001') }}"
+      schema: gold
+      host: "{{ env_var('DATABRICKS_HOST', 'adb-7405617400050156.16.azuredatabricks.net') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH', '/sql/1.0/warehouses/placeholder') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN', 'placeholder-for-ci-parse') }}"
+      threads: 4
+
+    dev_sp:
+      type: databricks
+      catalog: "{{ env_var('DBT_CATALOG', 'adb_ratecard_dev_001') }}"
+      schema: gold
+      host: "{{ env_var('DATABRICKS_HOST', 'adb-7405617400050156.16.azuredatabricks.net') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH', '/sql/1.0/warehouses/placeholder') }}"
+      auth_type: oauth
+      client_id: "{{ env_var('ARM_CLIENT_ID', 'placeholder') }}"
+      client_secret: "{{ env_var('ARM_CLIENT_SECRET', 'placeholder') }}"
+      threads: 4
+
+    prod:
+      type: databricks
+      catalog: "{{ env_var('DBT_CATALOG', 'adb_ratecard_prod_001') }}"
+      schema: gold
+      host: "{{ env_var('DATABRICKS_HOST', 'adb-ratecard-prod.azuredatabricks.net') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH', '/sql/1.0/warehouses/placeholder') }}"
+      auth_type: oauth
+      client_id: "{{ env_var('ARM_CLIENT_ID', 'placeholder') }}"
+      client_secret: "{{ env_var('ARM_CLIENT_SECRET', 'placeholder') }}"
+      threads: 8

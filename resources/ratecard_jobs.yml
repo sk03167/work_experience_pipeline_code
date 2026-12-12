@@ -1,0 +1,151 @@
+resources:
+  jobs:
+    # 1. Silver Layer DDL Reconciler (run on CI/CD release before data loads)
+    job_deploy_silver_ddl:
+      name: "[${bundle.target}] ratecard-deploy-silver-ddl"
+      description: "Deploys and evolves Unity Catalog Silver Delta table definitions (allow_drop_columns=false)"
+      job_clusters:
+        - job_cluster_key: silver_single_node
+          new_cluster:
+            spark_version: "15.4.x-scala2.12"
+            node_type_id: "Standard_DS3_v2"
+            num_workers: 0
+            spark_conf:
+              "spark.master": "local[*]"
+              "spark.databricks.cluster.profile": "singleNode"
+            custom_tags:
+              ResourceClass: "SingleNode"
+              Environment: "${var.env}"
+              Project: "ratecard-pipeline"
+      tasks:
+        - task_key: deploy_silver_tables
+          job_cluster_key: silver_single_node
+          notebook_task:
+            notebook_path: ../databricks/catalog_objects/deploy_catalog_objects.py
+            base_parameters:
+              catalog_name: "${var.catalog_name}"
+              env: "${var.env}"
+              allow_drop_columns: "false"
+
+    # 2. Customer Dimension Pipeline: PySpark Bronze->Silver + dbt Gold dim_customer
+    job_customer_dimension_pipeline:
+      name: "[${bundle.target}] ratecard-customer-dimension"
+      description: "Triggered by ADF after Bronze Copy: merges silver_customers then builds Gold dim_customer via dbt"
+      job_clusters:
+        - job_cluster_key: silver_single_node
+          new_cluster:
+            spark_version: "15.4.x-scala2.12"
+            node_type_id: "Standard_DS3_v2"
+            num_workers: 0
+            spark_conf:
+              "spark.master": "local[*]"
+              "spark.databricks.cluster.profile": "singleNode"
+            custom_tags:
+              ResourceClass: "SingleNode"
+              Environment: "${var.env}"
+              Project: "ratecard-pipeline"
+      tasks:
+        - task_key: silver_customers_load
+          job_cluster_key: silver_single_node
+          notebook_task:
+            notebook_path: ../databricks/notebooks/01_customer_dimension_load.py
+            base_parameters:
+              catalog_name: "${var.catalog_name}"
+              env: "${var.env}"
+              storage_account_name: "${var.storage_account_name}"
+
+        - task_key: dbt_gold_dim_customer
+          depends_on:
+            - task_key: silver_customers_load
+          dbt_task:
+            project_directory: ../dbt
+            commands:
+              - "dbt build --select dim_customer --target ${var.dbt_target}"
+            catalog: "${var.catalog_name}"
+            schema: "gold"
+            warehouse_id: "${var.warehouse_id}"
+          libraries:
+            - pypi:
+                package: "dbt-databricks>=1.8.0,<2.0.0"
+
+    # 3. Part Dimension Pipeline: PySpark Bronze->Silver + dbt Gold dim_part
+    job_part_dimension_pipeline:
+      name: "[${bundle.target}] ratecard-part-dimension"
+      description: "Triggered by ADF after Bronze Copy: merges silver_products then builds Gold dim_part via dbt"
+      job_clusters:
+        - job_cluster_key: silver_single_node
+          new_cluster:
+            spark_version: "15.4.x-scala2.12"
+            node_type_id: "Standard_DS3_v2"
+            num_workers: 0
+            spark_conf:
+              "spark.master": "local[*]"
+              "spark.databricks.cluster.profile": "singleNode"
+            custom_tags:
+              ResourceClass: "SingleNode"
+              Environment: "${var.env}"
+              Project: "ratecard-pipeline"
+      tasks:
+        - task_key: silver_products_load
+          job_cluster_key: silver_single_node
+          notebook_task:
+            notebook_path: ../databricks/notebooks/01_part_dimension_load.py
+            base_parameters:
+              catalog_name: "${var.catalog_name}"
+              env: "${var.env}"
+              storage_account_name: "${var.storage_account_name}"
+
+        - task_key: dbt_gold_dim_part
+          depends_on:
+            - task_key: silver_products_load
+          dbt_task:
+            project_directory: ../dbt
+            commands:
+              - "dbt build --select dim_part --target ${var.dbt_target}"
+            catalog: "${var.catalog_name}"
+            schema: "gold"
+            warehouse_id: "${var.warehouse_id}"
+          libraries:
+            - pypi:
+                package: "dbt-databricks>=1.8.0,<2.0.0"
+
+    # 4. Ratecard Master Pipeline: PySpark Bronze->Silver (struct explode + orphan cleanup) + dbt Gold & Views
+    job_ratecard_master_pipeline:
+      name: "[${bundle.target}] ratecard-master-transform"
+      description: "Triggered by ADF after Bronze Copy: explodes ratecard tiers into Silver then builds Gold star schema + reporting views via dbt"
+      job_clusters:
+        - job_cluster_key: silver_single_node
+          new_cluster:
+            spark_version: "15.4.x-scala2.12"
+            node_type_id: "Standard_DS3_v2"
+            num_workers: 0
+            spark_conf:
+              "spark.master": "local[*]"
+              "spark.databricks.cluster.profile": "singleNode"
+            custom_tags:
+              ResourceClass: "SingleNode"
+              Environment: "${var.env}"
+              Project: "ratecard-pipeline"
+      tasks:
+        - task_key: silver_ratecard_transform
+          job_cluster_key: silver_single_node
+          notebook_task:
+            notebook_path: ../databricks/notebooks/02_silver_transform.py
+            base_parameters:
+              catalog_name: "${var.catalog_name}"
+              env: "${var.env}"
+              storage_account_name: "${var.storage_account_name}"
+
+        - task_key: dbt_gold_star_schema_and_views
+          depends_on:
+            - task_key: silver_ratecard_transform
+          dbt_task:
+            project_directory: ../dbt
+            commands:
+              - "dbt build --select dim_pricing_rule+ --target ${var.dbt_target}"
+            catalog: "${var.catalog_name}"
+            schema: "gold"
+            warehouse_id: "${var.warehouse_id}"
+          libraries:
+            - pypi:
+                package: "dbt-databricks>=1.8.0,<2.0.0"

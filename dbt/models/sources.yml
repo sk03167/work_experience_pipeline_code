@@ -1,0 +1,55 @@
+version: 2
+
+sources:
+  - name: silver
+    description: "PySpark-managed Silver Layer tables in Databricks Unity Catalog"
+    database: "{{ target.catalog }}"
+    schema: silver
+    tables:
+      - name: silver_customers
+        description: "Cleansed and deduplicated master customers from Neon OLTP"
+        loaded_at_field: silver_processed_at
+        freshness:
+          warn_after: { count: 24, period: hour }
+          error_after: { count: 48, period: hour }
+        columns:
+          - name: customer_id
+            tests:
+              - unique
+              - not_null
+
+      - name: silver_products
+        description: "Cleansed and deduplicated master products/parts from Neon OLTP"
+        loaded_at_field: silver_processed_at
+        freshness:
+          warn_after: { count: 24, period: hour }
+          error_after: { count: 48, period: hour }
+        columns:
+          - name: part_number
+            tests:
+              - unique
+              - not_null
+
+      - name: silver_ratecard_rules
+        description: "Cleansed subscription ratecard rule headers"
+        loaded_at_field: updated_at
+        freshness:
+          warn_after: { count: 24, period: hour }
+          error_after: { count: 48, period: hour }
+        columns:
+          - name: pricing_rule_id
+            tests:
+              - unique
+              - not_null
+
+      - name: silver_ratecard_tier_rules
+        description: "Exploded and boundary-validated volume pricing tier rules"
+        loaded_at_field: silver_processed_at
+        columns:
+          - name: tier_rule_id
+            tests:
+              - unique
+              - not_null
+          - name: pricing_rule_id
+            tests:
+              - not_null

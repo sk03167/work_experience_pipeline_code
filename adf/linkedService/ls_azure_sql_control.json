@@ -1,0 +1,39 @@
+{
+	"name": "ls_azure_sql_control",
+	"properties": {
+		"description": "Azure SQL Control Database for ACID watermark state and pipeline execution audit logging (credentials via Key Vault)",
+		"parameters": {
+			"SQL_SERVER_FQDN": {
+				"type": "string",
+				"defaultValue": "sql-ratecard-dev-sk01.database.windows.net"
+			},
+			"SQL_DATABASE_NAME": {
+				"type": "string",
+				"defaultValue": "sqldb-ratecard-control-dev"
+			},
+			"SQL_ADMIN_LOGIN": {
+				"type": "string",
+				"defaultValue": "sqladmin_ctrl"
+			}
+		},
+		"annotations": [],
+		"type": "AzureSqlDatabase",
+		"typeProperties": {
+			"server": "@{linkedService().SQL_SERVER_FQDN}",
+			"database": "@{linkedService().SQL_DATABASE_NAME}",
+			"encrypt": "mandatory",
+			"trustServerCertificate": false,
+			"authenticationType": "SQL",
+			"userName": "@{linkedService().SQL_ADMIN_LOGIN}",
+			"password": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "ls_azure_key_vault",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": "sql-admin-password"
+			}
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/linkedservices"
+}

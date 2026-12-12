@@ -1,50 +1,74 @@
 {
 	"name": "pl_customer_dimension_orchestrator",
 	"properties": {
-		"description": "Dedicated Conformed Customer Dimension Pipeline: ADLS Watermark Lookup -> Neon PostgreSQL V2 master_data.customers extraction to Bronze -> Databricks Silver (silver_customers) & Gold (dim_customer) Delta MERGE",
+		"description": "Conformed Customer Dimension Pipeline: Azure SQL Control DB Watermark Lookup & Audit Start -> Neon master_data.customers Bounded Copy to Bronze -> DAB Databricks Job (Silver PySpark + dbt dim_customer) -> ACID Watermark Commit / Failure Logging",
+		"variables": {
+			"v_databricks_run_id": {
+				"type": "String"
+			},
+			"v_databricks_life_cycle_state": {
+				"type": "String",
+				"defaultValue": "PENDING"
+			},
+			"v_databricks_result_state": {
+				"type": "String",
+				"defaultValue": ""
+			},
+			"v_databricks_state_message": {
+				"type": "String",
+				"defaultValue": ""
+			}
+		},
 		"activities": [
 			{
-				"name": "act_get_customer_watermark",
-				"description": "Reads persistent customer high-watermark timestamp from ADLS Gen2 checkpoints container",
+				"name": "act_start_run_and_get_watermark",
+				"description": "Atomically logs RUNNING audit row in Azure SQL Control DB and retrieves bounded watermark window (retry: 2 absorbs Serverless cold start)",
 				"type": "Lookup",
 				"dependsOn": [],
 				"policy": {
-					"timeout": "0.12:00:00",
-					"retry": 1,
-					"retryIntervalInSeconds": 30,
+					"timeout": "0.00:15:00",
+					"retry": 2,
+					"retryIntervalInSeconds": 45,
 					"secureOutput": false,
 					"secureInput": false
 				},
 				"userProperties": [],
 				"typeProperties": {
 					"source": {
-						"type": "JsonSource",
-						"storeSettings": {
-							"type": "AzureBlobFSReadSettings",
-							"recursive": false,
-							"enablePartitionDiscovery": false
+						"type": "AzureSqlSource",
+						"sqlReaderStoredProcedureName": "[ctrl].[sp_start_pipeline_run]",
+						"storedProcedureParameters": {
+							"pipeline_name": {
+								"type": "String",
+								"value": {
+									"value": "@pipeline().Pipeline",
+									"type": "Expression"
+								}
+							},
+							"adf_run_id": {
+								"type": "String",
+								"value": {
+									"value": "@pipeline().RunId",
+									"type": "Expression"
+								}
+							}
 						},
-						"formatSettings": {
-							"type": "JsonReadSettings"
-						}
+						"queryTimeout": "00:05:00"
 					},
 					"dataset": {
-						"referenceName": "ds_adls_checkpoint_watermark",
-						"type": "DatasetReference",
-						"parameters": {
-							"p_watermark_file": "customer_watermark.json"
-						}
+						"referenceName": "ds_azure_sql_control_generic",
+						"type": "DatasetReference"
 					},
 					"firstRowOnly": true
 				}
 			},
 			{
 				"name": "act_copy_oltp_customer_to_bronze",
-				"description": "Extracts delta customer records from Neon PostgreSQL master_data.customers using V2 connector into ADLS Gen2 Bronze Parquet",
+				"description": "Extracts bounded delta customer records from Neon PostgreSQL master_data.customers into ADLS Gen2 Bronze Parquet",
 				"type": "Copy",
 				"dependsOn": [
 					{
-						"activity": "act_get_customer_watermark",
+						"activity": "act_start_run_and_get_watermark",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -62,7 +86,7 @@
 					"source": {
 						"type": "PostgreSqlV2Source",
 						"query": {
-							"value": "SELECT customer_id, customer_name, country_code, industry_segment, created_at, COALESCE(updated_at, created_at) AS updated_at FROM master_data.customers WHERE COALESCE(updated_at, created_at) > '@{coalesce(activity('act_get_customer_watermark').output.firstRow.last_watermark, pipeline().parameters.p_watermark_timestamp)}'",
+							"value": "SELECT customer_id, customer_name, country_code, industry_segment, created_at, COALESCE(updated_at, created_at) AS updated_at FROM master_data.customers WHERE COALESCE(updated_at, created_at) > '@{activity('act_start_run_and_get_watermark').output.firstRow.watermark_start_utc}' AND COALESCE(updated_at, created_at) <= '@{activity('act_start_run_and_get_watermark').output.firstRow.watermark_end_utc}'",
 							"type": "Expression"
 						},
 						"partitionOption": "None"
@@ -92,9 +116,56 @@
 				]
 			},
 			{
-				"name": "act_customer_silver_to_gold",
-				"description": "Merges Bronze customers into {catalog}.silver.silver_customers and builds {catalog}.gold.dim_customer with surrogate keys and -1 UNKNOWN handling",
-				"type": "DatabricksNotebook",
+				"name": "act_log_copy_failure",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "act_copy_oltp_customer_to_bronze",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:10:00",
+					"retry": 2,
+					"retryIntervalInSeconds": 30
+				},
+				"typeProperties": {
+					"storedProcedureName": "[ctrl].[sp_fail_pipeline_run]",
+					"storedProcedureParameters": {
+						"audit_id": {
+							"type": "Int64",
+							"value": {
+								"value": "@activity('act_start_run_and_get_watermark').output.firstRow.audit_id",
+								"type": "Expression"
+							}
+						},
+						"pipeline_name": {
+							"type": "String",
+							"value": {
+								"value": "@pipeline().Pipeline",
+								"type": "Expression"
+							}
+						},
+						"error_message": {
+							"type": "String",
+							"value": {
+								"value": "@{activity('act_copy_oltp_customer_to_bronze').error.message}",
+								"type": "Expression"
+							}
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_azure_sql_control",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "act_trigger_dab_customer_job",
+				"description": "Triggers DAB-deployed Databricks Workflow Job (silver_customers + dbt dim_customer) via MSI",
+				"type": "WebActivity",
 				"dependsOn": [
 					{
 						"activity": "act_copy_oltp_customer_to_bronze",
@@ -104,52 +175,350 @@
 					}
 				],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.00:15:00",
 					"retry": 1,
-					"retryIntervalInSeconds": 30,
-					"secureOutput": false,
-					"secureInput": false
+					"retryIntervalInSeconds": 30
 				},
-				"userProperties": [],
 				"typeProperties": {
-					"notebookPath": "/Users/sk03167@gmail.com/work_experience_pipeline_code/databricks/notebooks/01_customer_dimension_load",
-					"baseParameters": {
-						"execution_date": {
-							"value": "@utcnow()",
-							"type": "Expression"
+					"method": "POST",
+					"url": {
+						"value": "@{pipeline().parameters.p_databricks_url}/api/2.1/jobs/run-now",
+						"type": "Expression"
+					},
+					"authentication": {
+						"type": "MSI",
+						"resource": "2ff814a6-3304-4ab8-85cb-cd0e6f879c1d"
+					},
+					"body": {
+						"value": "@json(concat('{\"job_id\":', pipeline().parameters.p_databricks_job_id, ',\"notebook_params\":{\"execution_date\":\"', utcnow(), '\",\"env\":\"', pipeline().parameters.p_environment, '\",\"catalog_name\":\"', pipeline().parameters.p_catalog_name, '\"}}'))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "act_log_trigger_failure",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "act_trigger_dab_customer_job",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:10:00",
+					"retry": 2,
+					"retryIntervalInSeconds": 30
+				},
+				"typeProperties": {
+					"storedProcedureName": "[ctrl].[sp_fail_pipeline_run]",
+					"storedProcedureParameters": {
+						"audit_id": {
+							"type": "Int64",
+							"value": {
+								"value": "@activity('act_start_run_and_get_watermark').output.firstRow.audit_id",
+								"type": "Expression"
+							}
 						},
-						"env": {
-							"value": "@pipeline().parameters.p_environment",
-							"type": "Expression"
+						"pipeline_name": {
+							"type": "String",
+							"value": {
+								"value": "@pipeline().Pipeline",
+								"type": "Expression"
+							}
 						},
-						"catalog_name": {
-							"value": "@pipeline().parameters.p_catalog_name",
-							"type": "Expression"
-						},
-						"pipeline_run_id": {
-							"value": "@pipeline().RunId",
-							"type": "Expression"
-						},
-						"watermark_start": {
-							"value": "@{coalesce(activity('act_get_customer_watermark').output.firstRow.last_watermark, pipeline().parameters.p_watermark_timestamp)}",
-							"type": "Expression"
+						"error_message": {
+							"type": "String",
+							"value": {
+								"value": "@{activity('act_trigger_dab_customer_job').error.message}",
+								"type": "Expression"
+							}
 						}
 					}
 				},
 				"linkedServiceName": {
-					"referenceName": "ls_azure_databricks",
-					"type": "LinkedServiceReference",
-					"parameters": {
-						"DATABRICKS_URL": "https://adb-7405617400050156.16.azuredatabricks.net"
+					"referenceName": "ls_azure_sql_control",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "act_set_databricks_run_id",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "act_trigger_dab_customer_job",
+						"dependencyConditions": [
+							"Succeeded"
+						]
 					}
+				],
+				"typeProperties": {
+					"variableName": "v_databricks_run_id",
+					"value": {
+						"value": "@string(activity('act_trigger_dab_customer_job').output.run_id)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "act_wait_databricks_job",
+				"type": "Until",
+				"dependsOn": [
+					{
+						"activity": "act_set_databricks_run_id",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"typeProperties": {
+					"expression": {
+						"value": "@or(or(equals(variables('v_databricks_life_cycle_state'), 'TERMINATED'), equals(variables('v_databricks_life_cycle_state'), 'INTERNAL_ERROR')), equals(variables('v_databricks_life_cycle_state'), 'SKIPPED'))",
+						"type": "Expression"
+					},
+					"timeout": "0.02:00:00",
+					"activities": [
+						{
+							"name": "act_wait_poll_interval",
+							"type": "Wait",
+							"dependsOn": [],
+							"typeProperties": {
+								"waitTimeInSeconds": 30
+							}
+						},
+						{
+							"name": "act_poll_databricks_status",
+							"type": "WebActivity",
+							"dependsOn": [
+								{
+									"activity": "act_wait_poll_interval",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.00:05:00",
+								"retry": 2,
+								"retryIntervalInSeconds": 15
+							},
+							"typeProperties": {
+								"method": "GET",
+								"url": {
+									"value": "@{pipeline().parameters.p_databricks_url}/api/2.1/jobs/runs/get?run_id=@{variables('v_databricks_run_id')}",
+									"type": "Expression"
+								},
+								"authentication": {
+									"type": "MSI",
+									"resource": "2ff814a6-3304-4ab8-85cb-cd0e6f879c1d"
+								}
+							}
+						},
+						{
+							"name": "act_set_lifecycle_state",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "act_poll_databricks_status",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"typeProperties": {
+								"variableName": "v_databricks_life_cycle_state",
+								"value": {
+									"value": "@activity('act_poll_databricks_status').output.state.life_cycle_state",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "act_set_result_state",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "act_poll_databricks_status",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"typeProperties": {
+								"variableName": "v_databricks_result_state",
+								"value": {
+									"value": "@coalesce(activity('act_poll_databricks_status').output.state.result_state, '')",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "act_set_state_message",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "act_poll_databricks_status",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"typeProperties": {
+								"variableName": "v_databricks_state_message",
+								"value": {
+									"value": "@coalesce(activity('act_poll_databricks_status').output.state.state_message, '')",
+									"type": "Expression"
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "act_verify_databricks_result",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "act_wait_databricks_job",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"typeProperties": {
+					"expression": {
+						"value": "@equals(variables('v_databricks_result_state'), 'SUCCESS')",
+						"type": "Expression"
+					},
+					"ifTrueActivities": [
+						{
+							"name": "act_log_run_complete",
+							"type": "SqlServerStoredProcedure",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.00:10:00",
+								"retry": 2,
+								"retryIntervalInSeconds": 30
+							},
+							"typeProperties": {
+								"storedProcedureName": "[ctrl].[sp_complete_pipeline_run]",
+								"storedProcedureParameters": {
+									"audit_id": {
+										"type": "Int64",
+										"value": {
+											"value": "@activity('act_start_run_and_get_watermark').output.firstRow.audit_id",
+											"type": "Expression"
+										}
+									},
+									"pipeline_name": {
+										"type": "String",
+										"value": {
+											"value": "@pipeline().Pipeline",
+											"type": "Expression"
+										}
+									},
+									"watermark_end_utc": {
+										"type": "String",
+										"value": {
+											"value": "@activity('act_start_run_and_get_watermark').output.firstRow.watermark_end_utc",
+											"type": "Expression"
+										}
+									},
+									"rows_extracted": {
+										"type": "Int64",
+										"value": {
+											"value": "@activity('act_copy_oltp_customer_to_bronze').output.rowsCopied",
+											"type": "Expression"
+										}
+									},
+									"databricks_run_id": {
+										"type": "String",
+										"value": {
+											"value": "@variables('v_databricks_run_id')",
+											"type": "Expression"
+										}
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "ls_azure_sql_control",
+								"type": "LinkedServiceReference"
+							}
+						}
+					],
+					"ifFalseActivities": [
+						{
+							"name": "act_log_databricks_failure",
+							"type": "SqlServerStoredProcedure",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.00:10:00",
+								"retry": 2,
+								"retryIntervalInSeconds": 30
+							},
+							"typeProperties": {
+								"storedProcedureName": "[ctrl].[sp_fail_pipeline_run]",
+								"storedProcedureParameters": {
+									"audit_id": {
+										"type": "Int64",
+										"value": {
+											"value": "@activity('act_start_run_and_get_watermark').output.firstRow.audit_id",
+											"type": "Expression"
+										}
+									},
+									"pipeline_name": {
+										"type": "String",
+										"value": {
+											"value": "@pipeline().Pipeline",
+											"type": "Expression"
+										}
+									},
+									"error_message": {
+										"type": "String",
+										"value": {
+											"value": "@concat('Databricks job run ', variables('v_databricks_run_id'), ' ended with ', variables('v_databricks_result_state'), ': ', variables('v_databricks_state_message'))",
+											"type": "Expression"
+										}
+									},
+									"databricks_run_id": {
+										"type": "String",
+										"value": {
+											"value": "@variables('v_databricks_run_id')",
+											"type": "Expression"
+										}
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "ls_azure_sql_control",
+								"type": "LinkedServiceReference"
+							}
+						},
+						{
+							"name": "act_fail_pipeline",
+							"type": "Fail",
+							"dependsOn": [
+								{
+									"activity": "act_log_databricks_failure",
+									"dependencyConditions": [
+										"Completed"
+									]
+								}
+							],
+							"typeProperties": {
+								"message": {
+									"value": "@concat('Databricks job failed: ', variables('v_databricks_state_message'))",
+									"type": "Expression"
+								},
+								"errorCode": "DATABRICKS_JOB_FAILED"
+							}
+						}
+					]
 				}
 			}
 		],
 		"parameters": {
-			"p_watermark_timestamp": {
-				"type": "string",
-				"defaultValue": "1970-01-01 00:00:00"
-			},
 			"p_environment": {
 				"type": "string",
 				"defaultValue": "dev"
@@ -157,6 +526,14 @@
 			"p_catalog_name": {
 				"type": "string",
 				"defaultValue": "adb_ratecard_dev_001"
+			},
+			"p_databricks_url": {
+				"type": "string",
+				"defaultValue": "https://adb-7405617400050156.16.azuredatabricks.net"
+			},
+			"p_databricks_job_id": {
+				"type": "string",
+				"defaultValue": "0"
 			}
 		},
 		"annotations": []

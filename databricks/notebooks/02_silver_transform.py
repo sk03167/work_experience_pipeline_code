@@ -36,13 +36,16 @@ try:
     dbutils.widgets.text("execution_date", "", "Execution Date")
     dbutils.widgets.text("env", "dev", "Environment")
     dbutils.widgets.text("catalog_name", "adb_ratecard_dev_001", "Unity Catalog Name")
+    dbutils.widgets.text("storage_account_name", "stlakehousedevsk01", "ADLS Gen2 Storage Account")
     execution_date = dbutils.widgets.get("execution_date")
     env = dbutils.widgets.get("env")
     catalog_name = dbutils.widgets.get("catalog_name")
+    storage_account_name = dbutils.widgets.get("storage_account_name") or "stlakehousedevsk01"
 except Exception:
     execution_date = "2026-11-22"
     env = "dev"
     catalog_name = "adb_ratecard_dev_001"
+    storage_account_name = "stlakehousedevsk01"
 
 print(f"Running Silver Transform | Catalog: {catalog_name} | Env: {env} | Date: {execution_date}")
 
@@ -57,8 +60,7 @@ TierPricingStructSchema = ArrayType(StructType([
     StructField("is_overage_applicable", BooleanType(), True)
 ]))
 
-STORAGE_ACCOUNT = "stlakehousedevsk01"
-bronze_path = f"abfss://bronze@{STORAGE_ACCOUNT}.dfs.core.windows.net/subscription_ratecard_rules"
+bronze_path = f"abfss://bronze@{storage_account_name}.dfs.core.windows.net/subscription_ratecard_rules"
 target_silver_rules = f"{catalog_name}.silver.silver_ratecard_rules"
 target_silver_tiers = f"{catalog_name}.silver.silver_ratecard_tier_rules"
 

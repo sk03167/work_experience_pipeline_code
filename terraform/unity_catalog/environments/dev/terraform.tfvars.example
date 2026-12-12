@@ -1,0 +1,13 @@
+environment  = "dev"
+catalog_name = "adb_ratecard_dev_001"
+
+schemas                      = ["silver", "gold"]
+external_location_containers = ["bronze", "silver", "gold"]
+
+# To test Service Principal-only writes in dev (like prod):
+# 1. Set runner_sp_application_id to your dev runner SP's Entra Application ID
+# 2. Set account_users_write_enabled = false (humans become read-only on schemas)
+runner_sp_application_id    = ""
+runner_sp_display_name      = "sp-ratecard-runner-dev"
+account_users_write_enabled = true
+force_destroy               = false

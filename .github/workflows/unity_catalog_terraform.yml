@@ -1,0 +1,76 @@
+name: "Unity Catalog Terraform (Data Engineering Team)"
+
+on:
+  pull_request:
+    branches:
+      - main
+      - dev
+    paths:
+      - "terraform/unity_catalog/**"
+  push:
+    branches:
+      - main
+    paths:
+      - "terraform/unity_catalog/**"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Terraform action to execute on Unity Catalog (never touches Layer 1 Azure infra)"
+        required: true
+        default: "plan"
+        type: choice
+        options:
+          - plan
+          - apply
+          - destroy
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+jobs:
+  unity-catalog-terraform:
+    name: "Unity Catalog Terraform (Dev)"
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: terraform/unity_catalog/environments/dev
+
+    env:
+      ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+      ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
+      ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+
+    steps:
+      - name: Checkout Data Pipeline Code
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.7.5"
+          terraform_wrapper: false
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive ../..
+
+      - name: Terraform Init
+        run: terraform init -no-color
+
+      - name: Terraform Validate
+        run: terraform validate -no-color
+
+      - name: Terraform Plan
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.action == 'plan')
+        run: terraform plan -no-color
+
+      - name: Terraform Apply
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.action == 'apply')
+        run: terraform apply -no-color -auto-approve
+
+      - name: Terraform Destroy (Unity Catalog Only)
+        if: github.event_name == 'workflow_dispatch' && inputs.action == 'destroy'
+        run: terraform apply -destroy -no-color -auto-approve

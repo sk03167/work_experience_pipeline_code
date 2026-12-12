@@ -1,0 +1,120 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: "Gold Layer: Conformed Customer dimension sourced from Neon master_data.customers (includes -1 UNKNOWN sentinel)"
+    columns:
+      - name: customer_key
+        description: "Surrogate dimensional primary key (-1 represents Unknown)"
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Business natural key from master_data.customers"
+        tests:
+          - unique
+          - not_null
+      - name: customer_name
+        description: "Full customer organization name"
+      - name: country_code
+        description: "ISO 3166-1 alpha-3 country code"
+      - name: industry_segment
+        description: "Customer industry vertical segment"
+      - name: gold_updated_at
+        description: "Gold dimension last merge timestamp"
+
+  - name: dim_part
+    description: "Gold Layer: Conformed Product/Part dimension sourced from Neon master_data.products (includes -1 UNKNOWN sentinel)"
+    columns:
+      - name: part_key
+        description: "Surrogate dimensional primary key (-1 represents Unknown)"
+        tests:
+          - unique
+          - not_null
+      - name: part_number
+        description: "ERP part number from master_data.products"
+        tests:
+          - unique
+          - not_null
+      - name: product_name
+        description: "Commercial product name"
+      - name: product_family
+        description: "Cloud Compute / Storage / Database product family"
+      - name: unit_of_measure
+        description: "Unit of measure (GB-Month, OCPU-Hour, Requests-Million)"
+      - name: is_active
+        description: "Active catalog status indicator"
+      - name: gold_updated_at
+        description: "Gold dimension last merge timestamp"
+
+  - name: dim_pricing_rule
+    description: "Gold Layer: Pricing Rule Dimension with conformed dimension lookups and -1 late-arriving fallback"
+    columns:
+      - name: pricing_rule_key
+        description: "Surrogate key (SHA-256 hash of pricing_rule_id)"
+        tests:
+          - unique
+          - not_null
+      - name: pricing_rule_id
+        description: "Source pricing rule identifier"
+        tests:
+          - unique
+          - not_null
+      - name: customer_key
+        description: "Foreign key to dim_customer (-1 fallback for late-arriving dimensions)"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_key
+      - name: part_key
+        description: "Foreign key to dim_part (-1 fallback for unmapped parts)"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_part')
+              field: part_key
+      - name: date_start
+        description: "Rule validity start date"
+        tests:
+          - not_null
+      - name: date_end
+        description: "Rule validity end date"
+        tests:
+          - not_null
+      - name: is_current
+        description: "Dynamic SCD flag: CURRENT_DATE BETWEEN date_start AND date_end"
+        tests:
+          - not_null
+
+  - name: dim_ratecard_tiers
+    description: "Gold Layer: Exploded ratecard tier outrigger dimension for metered rating calculations"
+    columns:
+      - name: tier_rule_key
+        description: "Unique surrogate tier identifier"
+        tests:
+          - unique
+          - not_null
+      - name: pricing_rule_key
+        description: "Foreign key to dim_pricing_rule"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_pricing_rule')
+              field: pricing_rule_key
+      - name: tier_number
+        description: "Tier sequence number"
+        tests:
+          - not_null
+      - name: min_usage
+        description: "Lower volume boundary"
+        tests:
+          - not_null
+      - name: max_usage
+        description: "Upper volume boundary (unbounded sentinel: 999999999999.0)"
+        tests:
+          - not_null
+      - name: unit_price
+        description: "Per-unit rate"
+        tests:
+          - not_null

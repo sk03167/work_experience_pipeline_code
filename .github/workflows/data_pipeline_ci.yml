@@ -1,4 +1,4 @@
-name: "Data Pipeline CI (Data Engineering Team)"
+name: "Data Pipeline CI/CD (Data Engineering Team)"
 
 on:
   pull_request:
@@ -8,10 +8,26 @@ on:
   push:
     branches:
       - dev
+      - main
+  workflow_dispatch:
+    inputs:
+      dab_target:
+        description: "Databricks Asset Bundle target to deploy"
+        required: true
+        default: "dev-sp"
+        type: choice
+        options:
+          - dev
+          - dev-sp
+          - prod
+
+permissions:
+  id-token: write
+  contents: read
 
 jobs:
   lint-and-test:
-    name: "Lint, Typecheck, and Test PySpark Transformations"
+    name: "Lint, Test PySpark & Validate JSON/dbt"
     runs-on: ubuntu-latest
 
     steps:
@@ -34,6 +50,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install "dbt-databricks>=1.8.0,<2.0.0"
 
       - name: Run Ruff Linter
         run: ruff check .
@@ -41,3 +58,82 @@ jobs:
       - name: Run PySpark Transformation Unit Tests
         run: pytest tests/unit/ -v --tb=short
 
+      - name: Validate ADF JSON Definitions
+        run: |
+          python -c "
+          import glob, json
+          for path in sorted(glob.glob('adf/**/*.json', recursive=True)):
+              with open(path, encoding='utf-8') as f:
+                  json.load(f)
+              print(f'Valid JSON: {path}')
+          "
+
+      - name: Validate dbt Models & DAG (dbt parse)
+        working-directory: dbt
+        run: dbt parse --profiles-dir . --target dev
+
+  validate-dab:
+    name: "Validate Databricks Asset Bundle"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Data Engineering Code
+        uses: actions/checkout@v4
+
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Validate DAB Configuration
+        env:
+          ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+          ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
+          ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+        run: |
+          if [ -n "$ARM_CLIENT_ID" ] && [ -n "$DATABRICKS_HOST" ]; then
+            databricks bundle validate -t dev
+          else
+            echo "Skipping live workspace DAB validation (ARM_CLIENT_ID / DATABRICKS_HOST secrets not configured yet)."
+          fi
+
+  deploy-dab:
+    name: "Deploy Databricks Asset Bundle (Service Principal)"
+    needs:
+      - lint-and-test
+      - validate-dab
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Data Engineering Code
+        uses: actions/checkout@v4
+
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Deploy Bundle via Service Principal
+        env:
+          ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+          ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
+          ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          RUNNER_SP_APP_ID: ${{ secrets.DATABRICKS_RUNNER_SP_APP_ID }}
+          SQL_WAREHOUSE_ID: ${{ secrets.DATABRICKS_SQL_WAREHOUSE_ID }}
+        run: |
+          if [ -z "$ARM_CLIENT_ID" ] || [ -z "$DATABRICKS_HOST" ]; then
+            echo "Deployment secrets not configured yet; skipping DAB deploy."
+            exit 0
+          fi
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TARGET="${{ inputs.dab_target }}"
+          elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            TARGET="prod"
+          else
+            TARGET="dev-sp"
+          fi
+
+          echo "Deploying Databricks Asset Bundle to target: $TARGET"
+          databricks bundle deploy -t "$TARGET" \
+            --var="runner_sp_application_id=$RUNNER_SP_APP_ID" \
+            --var="warehouse_id=$SQL_WAREHOUSE_ID"

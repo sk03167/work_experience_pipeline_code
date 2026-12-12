@@ -1,0 +1,27 @@
+name: "ratecard_gold"
+version: "1.0.0"
+config-version: 2
+
+profile: "ratecard_databricks"
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  ratecard_gold:
+    +persist_docs:
+      relation: true
+      columns: true
+    +file_format: delta
+    gold:
+      +schema: gold
+      +materialized: incremental
+      +incremental_strategy: merge
+    marts:
+      +schema: gold
+      +materialized: view

@@ -1,0 +1,66 @@
+bundle:
+  name: ratecard_pipeline
+
+include:
+  - resources/*.yml
+
+variables:
+  env:
+    description: "Target deployment environment (dev, staging, prod)"
+    default: "dev"
+  catalog_name:
+    description: "Target Unity Catalog name"
+    default: "adb_ratecard_dev_001"
+  storage_account_name:
+    description: "ADLS Gen2 storage account name"
+    default: "stlakehousedevsk01"
+  warehouse_id:
+    description: "Databricks SQL Warehouse ID used by dbt tasks"
+    default: "placeholder-warehouse-id"
+  dbt_target:
+    description: "dbt profile target name (dev, dev_sp, prod)"
+    default: "dev"
+  runner_sp_application_id:
+    description: "Entra ID Application ID for Service Principal job ownership (dev-sp / prod)"
+    default: ""
+
+targets:
+  # Personal interactive development (deploys under /Users/<you>/.bundle/...)
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-7405617400050156.16.azuredatabricks.net
+    variables:
+      env: dev
+      catalog_name: adb_ratecard_dev_001
+      storage_account_name: stlakehousedevsk01
+      dbt_target: dev
+
+  # Production-parity Service Principal test target inside the dev workspace
+  dev-sp:
+    mode: production
+    workspace:
+      host: https://adb-7405617400050156.16.azuredatabricks.net
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: ${var.runner_sp_application_id}
+    variables:
+      env: dev
+      catalog_name: adb_ratecard_dev_001
+      storage_account_name: stlakehousedevsk01
+      dbt_target: dev_sp
+
+  # Production deployment (CI/CD Service Principal deployed, Runner Service Principal owned)
+  prod:
+    mode: production
+    workspace:
+      host: https://adb-ratecard-prod.azuredatabricks.net
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: ${var.runner_sp_application_id}
+    variables:
+      env: prod
+      catalog_name: adb_ratecard_prod_001
+      storage_account_name: stlakehouseprodsk01
+      dbt_target: prod
